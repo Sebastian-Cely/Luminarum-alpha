@@ -34,7 +34,31 @@ npm run create-admin -- tu@correo.com "Tu nombre" unaContraseñaSegura
 npm run dev                 # http://localhost:3000
 ```
 
-Para probar con datos ficticios: `npm run seed-demo`. Crea los usuarios `admin@demo.local`, `ana@demo.local` y `luis@demo.local`, todos con la contraseña `luminarum123`.
+## Credenciales de prueba (revisión de contenido)
+
+Para revisar la plataforma desde cada tipo de usuario, carga los datos ficticios y arranca el servidor:
+
+```bash
+npm install
+cp .env.example .env
+npm run seed-demo           # crea los usuarios, casos y testimonios de prueba
+npm run dev                 # abre http://localhost:3000 e inicia sesión en /ingresar
+```
+
+Todas las cuentas usan la contraseña **`luminarum123`**.
+
+| Perfil | Correo | Qué revisar |
+|--------|--------|-------------|
+| Visitante (sin cuenta) | — | Página principal, testimonios aprobados, **El proceso de sanación** (`/proceso`), **Tratamiento de datos** (`/privacidad`) y el formulario de registro (`/registro`). |
+| Administrador | `admin@demo.local` | Todo lo anterior y el panel **Administración** (`/admin`): aprobar o rechazar testimonios, gestionar los videos del proceso y cambiar los roles de los usuarios. |
+| Usuaria con casos | `ana@demo.local` | Tiene 4 casos cargados y un testimonio ya aprobado. Sirve para revisar **Mis casos** (editar y eliminar, con el nombre completo visible), **Cargar un caso** y **Casos de la comunidad**. |
+| Usuario con testimonio pendiente | `luis@demo.local` | Tiene 3 casos cargados y un testimonio pendiente de aprobación. Sirve para ver cómo se ven los casos de otras personas (solo iniciales), seguir casos y enviar testimonios. |
+
+**Sugerencia de recorrido:** entra como Luis, guarda un caso de Ana desde **Casos de la comunidad** (botón «Guardar en mi perfil») y confirma que aparece en **Mis casos → En seguimiento**, sin el nombre completo. Luego entra como administrador y aprueba el testimonio de Luis para verlo en la página principal.
+
+> Estas cuentas son **solo para pruebas locales**: existen únicamente en la base de datos creada con `npm run seed-demo`. El script se niega a ejecutarse con `NODE_ENV=production`, así que nunca deben existir en el sitio real.
+
+Para volver a empezar desde cero, borra la carpeta `data/` y ejecuta de nuevo `npm run seed-demo`.
 
 ### Producción
 
