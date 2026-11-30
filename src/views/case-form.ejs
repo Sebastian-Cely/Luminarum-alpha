@@ -1,0 +1,115 @@
+<%- include('partials/head') %>
+<% const v = values || {}; const isNew = mode === 'new'; %>
+
+<header class="page-head">
+  <div class="eyebrow"><%= isNew ? 'APARTADO II' : 'MIS CASOS' %></div>
+  <h1 class="page-title"><%= isNew ? 'Cargar un caso' : 'Editar caso' %></h1>
+  <div class="separator">✦</div>
+  <% if (isNew) { %>
+    <p class="description">Comparte la información de la persona que deseas acompañar. La comunidad solo verá sus <strong>iniciales</strong>, nunca su nombre ni quién cargó el caso.</p>
+  <% } else { %>
+    <p class="description">Código <strong><%= caseRow.code %></strong> · cargado el <%= fmtDate(caseRow.created_at) %></p>
+  <% } %>
+</header>
+
+<form method="post" class="card form" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <% if (errors.length) { %>
+    <div class="flash flash-error" role="alert">
+      <strong>Revisa el formulario:</strong>
+      <ul><% errors.forEach((e) => { %><li><%= e %></li><% }) %></ul>
+    </div>
+  <% } %>
+
+  <div class="privacy-note">
+    <span aria-hidden="true">🔒</span>
+    <p>El nombre completo se guarda <strong>cifrado</strong> y solo tú puedes verlo. No incluyas números de documento, teléfonos, direcciones ni correos en los campos de texto: si aparecen, se ocultan automáticamente para la comunidad.</p>
+  </div>
+
+  <fieldset>
+    <legend>Datos básicos</legend>
+    <div class="grid-2">
+      <label class="field span-2">
+        <span>Nombre completo <em>*</em></span>
+        <input name="full_name" value="<%= v.full_name || '' %>" maxlength="120" required autocomplete="off">
+        <small>Solo visible para ti. La comunidad verá: <strong data-initials-preview><%= v.full_name ? '' : 'iniciales' %></strong></small>
+      </label>
+      <label class="field">
+        <span>Edad</span>
+        <input type="number" name="age" min="0" max="120" value="<%= v.age ?? '' %>">
+      </label>
+      <label class="field">
+        <span>Género</span>
+        <select name="gender">
+          <option value="">Selecciona…</option>
+          <% GENDERS.forEach((g) => { %><option <%= v.gender === g ? 'selected' : '' %>><%= g %></option><% }) %>
+        </select>
+      </label>
+      <label class="field span-2">
+        <span>País <em>*</em></span>
+        <input name="country" value="<%= v.country || '' %>" maxlength="60" required list="paises">
+        <datalist id="paises">
+          <% ['Colombia','México','Argentina','Chile','Perú','Ecuador','Venezuela','España','Estados Unidos','Uruguay','Paraguay','Bolivia','Costa Rica','Panamá','Guatemala','República Dominicana'].forEach((p) => { %><option value="<%= p %>"><% }) %>
+        </datalist>
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Salud</legend>
+    <label class="field">
+      <span>Diagnóstico médico</span>
+      <textarea name="diagnosis" rows="3" maxlength="2000"><%= v.diagnosis || '' %></textarea>
+    </label>
+    <label class="field">
+      <span>Síntomas <em>*</em></span>
+      <textarea name="symptoms" rows="3" maxlength="2000" required><%= v.symptoms || '' %></textarea>
+    </label>
+    <label class="field">
+      <span>Operaciones o accidentes</span>
+      <textarea name="surgeries_accidents" rows="2" maxlength="2000"><%= v.surgeries_accidents || '' %></textarea>
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Cómo es la persona</legend>
+    <label class="field">
+      <span>Personalidad</span>
+      <textarea name="personality" rows="2" maxlength="2000" placeholder="Alegre, reservada, inquieta…"><%= v.personality || '' %></textarea>
+    </label>
+    <label class="field">
+      <span>Apariencia</span>
+      <textarea name="appearance" rows="2" maxlength="2000" placeholder="Forma de vestir, expresión, energía que transmite…"><%= v.appearance || '' %></textarea>
+    </label>
+    <label class="field">
+      <span>Descripción física</span>
+      <textarea name="physical_description" rows="2" maxlength="2000" placeholder="Estatura, contextura, color de cabello y ojos…"><%= v.physical_description || '' %></textarea>
+    </label>
+    <label class="field">
+      <span>Otros</span>
+      <textarea name="other" rows="2" maxlength="2000"><%= v.other || '' %></textarea>
+    </label>
+  </fieldset>
+
+  <% if (isNew) { %>
+    <fieldset class="consent">
+      <legend>Autorización <em>*</em></legend>
+      <label class="check">
+        <input type="checkbox" name="consent_person" value="1" required>
+        <span>Declaro que soy la persona del caso, o que cuento con su autorización expresa (o la de su representante legal) para compartir esta información con fines de acompañamiento energético.</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="consent_data" value="1" required>
+        <span>Autorizo el tratamiento de estos datos personales, incluidos datos sensibles de salud, conforme a la <a href="/privacidad" target="_blank">política de tratamiento de datos</a>. Entiendo que la comunidad verá el caso de forma anónima y que puedo editarlo o eliminarlo en cualquier momento.</span>
+      </label>
+    </fieldset>
+  <% } %>
+
+  <div class="form-actions">
+    <a href="<%= isNew ? '/' : '/mis-casos' %>" class="btn btn-ghost">Cancelar</a>
+    <button class="btn btn-primary"><%= isNew ? 'Cargar caso ✦' : 'Guardar cambios' %></button>
+  </div>
+</form>
+
+<%- include('partials/footer') %>

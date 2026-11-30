@@ -1,0 +1,48 @@
+<%- include('../partials/head') %>
+<%- include('_nav', { active: 'videos' }) %>
+
+<div class="two-col">
+  <form method="post" action="/admin/videos" class="card form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2 class="card-title">Agregar video</h2>
+    <label class="field">
+      <span>Tipo</span>
+      <select name="kind">
+        <option value="apoyo">Sonido de apoyo para la concentración</option>
+        <option value="principal">Video principal (explicación de la plataforma)</option>
+      </select>
+      <small>Solo hay un video principal: si agregas otro, reemplaza al actual.</small>
+    </label>
+    <label class="field"><span>Título</span><input name="title" maxlength="120" required></label>
+    <label class="field"><span>Enlace de YouTube</span><input name="url" placeholder="https://www.youtube.com/watch?v=…" required></label>
+    <label class="field"><span>Descripción (opcional)</span><input name="description" maxlength="300"></label>
+    <label class="field"><span>Orden</span><input type="number" name="position" value="0"></label>
+    <div class="form-actions"><button class="btn btn-primary">Guardar video</button></div>
+  </form>
+
+  <section>
+    <h2 class="section-title left">Videos actuales</h2>
+    <% if (!videos.length) { %>
+      <p class="muted">Aún no hay videos. El apartado I muestra un mensaje de «próximamente».</p>
+    <% } else { %>
+      <div class="stack">
+        <% videos.forEach((v) => { %>
+          <article class="card video-admin">
+            <img src="https://i.ytimg.com/vi/<%= v.youtube_id %>/mqdefault.jpg" alt="" width="160" height="90" loading="lazy">
+            <div>
+              <span class="tag <%= v.kind === 'principal' ? 'tag-own' : 'tag-follow' %>"><%= v.kind %></span>
+              <h3><%= v.title %></h3>
+              <p class="muted small">Orden <%= v.position %><% if (v.description) { %> · <%= v.description %><% } %></p>
+              <form method="post" action="/admin/videos/<%= v.id %>/eliminar" class="inline" data-confirm="¿Eliminar este video?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-link btn-sm">Eliminar</button>
+              </form>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('../partials/footer') %>

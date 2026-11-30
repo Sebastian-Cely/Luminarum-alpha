@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Luminarum Sanación</title>
+  <meta name="description" content="Luminarum · Espacio de sanación energética y acompañamiento de casos de la comunidad.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+<% const p = locals.path || ''; const user = locals.user; const flash = locals.flash; const csrfToken = locals.csrfToken; %>
+  <div class="rune rune-one" aria-hidden="true">ᛟ</div>
+  <div class="rune rune-two" aria-hidden="true">ᛉ</div>
+
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">ᛉ</span>
+      <span class="brand-text">
+        <strong>LUMINARUM</strong>
+        <small>Sanación energética</small>
+      </span>
+    </a>
+
+    <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="main-nav">☰</button>
+    <nav id="main-nav" class="main-nav">
+      <a href="/proceso" class="<%= p.startsWith('/proceso') ? 'active' : '' %>">El proceso</a>
+      <a href="/casos/nuevo" class="<%= p.startsWith('/casos') ? 'active' : '' %>">Cargar caso</a>
+      <a href="/comunidad" class="<%= p.startsWith('/comunidad') ? 'active' : '' %>">Comunidad</a>
+      <a href="/mis-casos" class="<%= p.startsWith('/mis-casos') ? 'active' : '' %>">Mis casos</a>
+      <a href="/testimonios" class="<%= p.startsWith('/testimonios') ? 'active' : '' %>">Testimonios</a>
+      <% if (user && user.role === 'admin') { %>
+        <a href="/admin" class="<%= p.startsWith('/admin') ? 'active' : '' %>">Admin<% if (locals.pendingTestimonials) { %> <span class="badge"><%= pendingTestimonials %></span><% } %></a>
+      <% } %>
+      <span class="nav-sep"></span>
+      <% if (user) { %>
+        <span class="nav-user">✦ <%= user.name.split(' ')[0] %></span>
+        <form method="post" action="/salir" class="inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-ghost btn-sm">Salir</button>
+        </form>
+      <% } else { %>
+        <a href="/ingresar" class="btn btn-primary btn-sm">Ingresar</a>
+      <% } %>
+    </nav>
+  </header>
+
+  <main class="page">
+    <% if (flash) { %>
+      <div class="flash flash-<%= flash.type %>" role="status"><%= flash.text %></div>
+    <% } %>

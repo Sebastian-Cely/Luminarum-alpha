@@ -1,0 +1,78 @@
+<%- include('partials/head') %>
+
+<header class="page-head">
+  <div class="eyebrow">APARTADO I</div>
+  <h1 class="page-title">El proceso de sanación</h1>
+  <div class="separator">✦</div>
+  <p class="description">Conoce cómo funciona la plataforma y prepárate para acompañar cada caso con presencia e intención.</p>
+</header>
+
+<section class="card video-main">
+  <h2 class="card-title">Cómo funciona la plataforma</h2>
+  <% if (principal) { %>
+    <div class="video-frame">
+      <iframe src="https://www.youtube-nocookie.com/embed/<%= principal.youtube_id %>?rel=0" title="<%= principal.title %>"
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <p class="muted"><%= principal.title %><% if (principal.description) { %> · <%= principal.description %><% } %></p>
+  <% } else { %>
+    <div class="video-placeholder">
+      <div class="magic-circle small"><div class="magic-symbol">▶</div></div>
+      <p>El video explicativo estará disponible muy pronto.</p>
+    </div>
+  <% } %>
+</section>
+
+<section class="steps-section">
+  <h2 class="section-title">La dinámica, paso a paso</h2>
+  <ol class="steps">
+    <li>
+      <span class="step-num">1</span>
+      <h3>Preparar el espacio</h3>
+      <p>Busca un lugar tranquilo, silencia el teléfono y elige uno de los sonidos de apoyo. Respira profundo y suelta las tensiones del día.</p>
+    </li>
+    <li>
+      <span class="step-num">2</span>
+      <h3>Centrarse</h3>
+      <p>Lleva la atención a tu respiración y a tu corazón. Permite que la mente se aquiete hasta sentir calma y presencia.</p>
+    </li>
+    <li>
+      <span class="step-num">3</span>
+      <h3>Conectar con el caso</h3>
+      <p>Lee con calma la información del caso: su edad, país, cómo es, su personalidad y lo que está viviendo. Forma una imagen clara de la persona.</p>
+    </li>
+    <li>
+      <span class="step-num">4</span>
+      <h3>Visualizar y armonizar</h3>
+      <p>Observa en tu interior la zona o situación que requiere atención y envía luz, intención y equilibrio. Luego visualiza a la persona plena y en armonía.</p>
+    </li>
+    <li>
+      <span class="step-num">5</span>
+      <h3>Cerrar y agradecer</h3>
+      <p>Agradece, suelta el resultado y regresa poco a poco. Guarda el caso en tu perfil si deseas continuar acompañándolo.</p>
+    </li>
+  </ol>
+  <p class="note">✦ Este acompañamiento es complementario y no reemplaza el diagnóstico ni el tratamiento médico.</p>
+</section>
+
+<section class="support">
+  <h2 class="section-title">Sonidos de apoyo para la concentración</h2>
+  <% if (apoyo.length) { %>
+    <div class="video-grid">
+      <% apoyo.forEach((v) => { %>
+        <article class="card video-card">
+          <div class="video-frame">
+            <iframe src="https://www.youtube-nocookie.com/embed/<%= v.youtube_id %>?rel=0" title="<%= v.title %>"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+          </div>
+          <h3><%= v.title %></h3>
+          <% if (v.description) { %><p class="muted"><%= v.description %></p><% } %>
+        </article>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <p class="muted center">Muy pronto encontrarás aquí sonidos y frecuencias para acompañar tu práctica.</p>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>

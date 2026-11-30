@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+
+<section class="auth">
+  <form method="post" action="/ingresar" class="card form auth-card">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="magic-circle tiny" aria-hidden="true"><div class="magic-symbol">ᛉ</div></div>
+    <h1 class="page-title small">Ingresar</h1>
+    <div class="separator">✦</div>
+    <% if (locals.error) { %><div class="flash flash-error" role="alert"><%= error %></div><% } %>
+    <label class="field">
+      <span>Correo</span>
+      <input type="email" name="email" value="<%= values.email || '' %>" autocomplete="email" required autofocus>
+    </label>
+    <label class="field">
+      <span>Contraseña</span>
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn btn-primary block">Entrar ✦</button>
+    <% if (registrationOpen) { %>
+      <p class="center muted small">¿Aún no tienes cuenta? <a href="/registro">Crea una aquí</a></p>
+    <% } %>
+  </form>
+</section>
+
+<%- include('partials/footer') %>

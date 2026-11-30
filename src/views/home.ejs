@@ -1,0 +1,88 @@
+<%- include('partials/head') %>
+
+<section class="hero">
+  <div class="illustration" aria-hidden="true">
+    <div class="magic-circle"><div class="magic-symbol">ᛉ</div></div>
+  </div>
+  <div class="message">
+    <div class="eyebrow">SANACIÓN ENERGÉTICA</div>
+    <h1>Un círculo de luz <span>que sana en comunidad</span></h1>
+    <div class="separator">✦</div>
+    <p class="description">
+      Comparte los casos de las personas que deseas acompañar, conecta con los casos
+      de la comunidad y envía tu intención sanadora. Juntos, cada luz se multiplica.
+    </p>
+    <% if (stats) { %>
+      <div class="hero-stats">
+        <div><strong><%= stats.mine %></strong><span>casos cargados</span></div>
+        <div><strong><%= stats.following %></strong><span>en seguimiento</span></div>
+        <div><strong><%= stats.community %></strong><span>en la comunidad</span></div>
+      </div>
+    <% } else { %>
+      <div class="hero-actions">
+        <a href="/ingresar" class="btn btn-primary">Ingresar</a>
+        <a href="/proceso" class="btn btn-ghost">Conocer el proceso</a>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="boxes" aria-label="Apartados de la plataforma">
+  <a class="box" href="/proceso">
+    <span class="box-num">I</span>
+    <span class="box-icon" aria-hidden="true">☾</span>
+    <h2>El proceso de sanación</h2>
+    <p>Video guía de la plataforma, la dinámica de trabajo y sonidos de apoyo para la concentración.</p>
+    <span class="box-link">Entrar ✦</span>
+  </a>
+  <a class="box" href="/casos/nuevo">
+    <span class="box-num">II</span>
+    <span class="box-icon" aria-hidden="true">✎</span>
+    <h2>Cargar un caso</h2>
+    <p>Registra a la persona que deseas acompañar, con su autorización y datos protegidos.</p>
+    <span class="box-link">Entrar ✦</span>
+  </a>
+  <a class="box" href="/comunidad">
+    <span class="box-num">III</span>
+    <span class="box-icon" aria-hidden="true">✺</span>
+    <h2>Casos de la comunidad</h2>
+    <p>Cinco casos anónimos, al azar o los más recientes. Guárdalos para hacerles seguimiento.</p>
+    <span class="box-link">Entrar ✦</span>
+  </a>
+  <a class="box" href="/mis-casos">
+    <span class="box-num">IV</span>
+    <span class="box-icon" aria-hidden="true">☆</span>
+    <h2>Mis casos</h2>
+    <p>Gestiona los casos que cargaste y los que acompañas desde la comunidad.</p>
+    <span class="box-link">Entrar ✦</span>
+  </a>
+  <a class="box" href="/testimonios">
+    <span class="box-num">V</span>
+    <span class="box-icon" aria-hidden="true">❦</span>
+    <h2>Testimonios</h2>
+    <p>Comparte tu experiencia o la de alguien más. Las historias aprobadas brillan aquí.</p>
+    <span class="box-link">Entrar ✦</span>
+  </a>
+</section>
+
+<section class="testimonials-home">
+  <div class="eyebrow">TESTIMONIOS</div>
+  <h2 class="section-title">Historias de luz</h2>
+  <div class="separator">✦</div>
+  <% if (testimonials.length) { %>
+    <div class="testimonial-grid">
+      <% testimonials.forEach((t) => { %>
+        <figure class="testimonial">
+          <div class="quote-mark" aria-hidden="true">“</div>
+          <h3><%= t.title %></h3>
+          <blockquote><%= t.body %></blockquote>
+          <figcaption>— <%= t.display_name %><% if (t.about === 'tercero') { %> <small>(compartido por un miembro)</small><% } %></figcaption>
+        </figure>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <p class="muted center">Pronto compartiremos aquí las primeras historias de la comunidad.</p>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>

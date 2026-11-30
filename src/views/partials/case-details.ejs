@@ -1,0 +1,18 @@
+<%# Recibe: c (caso anonimizado o completo) %>
+<dl class="case-fields">
+  <% const rows = [
+    ['Diagnóstico médico', c.diagnosis],
+    ['Síntomas', c.symptoms],
+    ['Operaciones o accidentes', c.surgeries_accidents],
+    ['Personalidad', c.personality],
+    ['Apariencia', c.appearance],
+    ['Descripción física', c.physical_description],
+    ['Otros', c.other],
+  ]; %>
+  <% rows.forEach(([label, val]) => { if (val) { %>
+    <div>
+      <dt><%= label %></dt>
+      <dd><%= val %></dd>
+    </div>
+  <% } }) %>
+</dl>

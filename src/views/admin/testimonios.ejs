@@ -1,0 +1,38 @@
+<%- include('../partials/head') %>
+<%- include('_nav', { active: 'testimonios' }) %>
+
+<div class="segmented sub">
+  <% [['pendiente','Pendientes'],['aprobado','Publicados'],['rechazado','Rechazados']].forEach(([k, label]) => { %>
+    <a href="/admin/testimonios?estado=<%= k %>" class="<%= estado === k ? 'on' : '' %>"><%= label %> <span class="count"><%= counts[k] || 0 %></span></a>
+  <% }) %>
+</div>
+
+<% if (!items.length) { %>
+  <div class="card empty"><p>No hay testimonios en este estado.</p></div>
+<% } else { %>
+  <div class="stack">
+    <% items.forEach((t) => { %>
+      <article class="card moderation">
+        <div class="row-between">
+          <span class="status status-<%= t.status %>"><%= t.status %></span>
+          <span class="muted small">Enviado el <%= fmtDate(t.created_at) %> por <%= t.author_name %> (<%= t.author_email %>)</span>
+        </div>
+        <h3><%= t.title %></h3>
+        <p class="pre"><%= t.body %></p>
+        <p class="muted small">Se mostrará como: <strong><%= t.display_name %></strong> · <%= t.about === 'propio' ? 'testimonio propio' : 'testimonio de otra persona (con autorización declarada)' %></p>
+        <form method="post" action="/admin/testimonios/<%= t.id %>" class="moderation-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="desde" value="<%= estado %>">
+          <input name="nota" maxlength="500" placeholder="Nota para el autor (opcional, se muestra si se rechaza)" value="<%= t.review_note || '' %>">
+          <div class="btn-row">
+            <% if (t.status !== 'aprobado') { %><button name="accion" value="aprobar" class="btn btn-primary btn-sm">✓ Publicar</button><% } %>
+            <% if (t.status !== 'rechazado') { %><button name="accion" value="rechazar" class="btn btn-danger btn-sm">✕ Rechazar</button><% } %>
+            <% if (t.status !== 'pendiente') { %><button name="accion" value="pendiente" class="btn btn-ghost btn-sm">Volver a pendiente</button><% } %>
+          </div>
+        </form>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

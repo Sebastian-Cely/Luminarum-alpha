@@ -1,0 +1,35 @@
+<%- include('../partials/head') %>
+<%- include('_nav', { active: 'usuarios' }) %>
+
+<div class="card table-wrap">
+  <table class="table">
+    <thead><tr><th>Nombre</th><th>Correo</th><th>Casos</th><th>Desde</th><th>Rol</th></tr></thead>
+    <tbody>
+      <% users.forEach((u) => { %>
+        <tr>
+          <td><%= u.name %></td>
+          <td><%= u.email %></td>
+          <td><%= u.cases %></td>
+          <td><%= fmtDate(u.created_at) %></td>
+          <td>
+            <% if (u.id === user.id) { %>
+              <span class="tag tag-own"><%= u.role === 'admin' ? 'Administrador' : 'Miembro' %> (tú)</span>
+            <% } else { %>
+              <form method="post" action="/admin/usuarios/<%= u.id %>/rol" class="inline role-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <select name="role" data-autosubmit>
+                  <option value="user" <%= u.role === 'user' ? 'selected' : '' %>>Miembro</option>
+                  <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>Administrador</option>
+                </select>
+                <noscript><button class="btn btn-ghost btn-sm">Guardar</button></noscript>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<p class="muted small">Los administradores no ven los nombres completos de los casos: están cifrados y solo los ve quien los cargó.</p>
+
+<%- include('../partials/footer') %>

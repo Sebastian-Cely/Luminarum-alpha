@@ -1,0 +1,82 @@
+<%- include('partials/head') %>
+<% const v = values || {}; const statusLabel = { pendiente: 'Pendiente de revisión', aprobado: 'Publicado', rechazado: 'No publicado' }; %>
+
+<header class="page-head">
+  <div class="eyebrow">APARTADO V</div>
+  <h1 class="page-title">Testimonios</h1>
+  <div class="separator">✦</div>
+  <p class="description">Comparte tu experiencia o la de alguien más. Un administrador revisará cada testimonio antes de publicarlo en la página principal.</p>
+</header>
+
+<div class="two-col">
+  <form method="post" class="card form" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2 class="card-title">Nuevo testimonio</h2>
+
+    <% if (errors.length) { %>
+      <div class="flash flash-error" role="alert"><ul><% errors.forEach((e) => { %><li><%= e %></li><% }) %></ul></div>
+    <% } %>
+
+    <div class="field">
+      <span>¿De quién es este testimonio?</span>
+      <div class="radio-row">
+        <label class="radio"><input type="radio" name="about" value="propio" <%= v.about !== 'tercero' ? 'checked' : '' %> data-toggle-third> Mío</label>
+        <label class="radio"><input type="radio" name="about" value="tercero" <%= v.about === 'tercero' ? 'checked' : '' %> data-toggle-third> De otra persona</label>
+      </div>
+    </div>
+    <label class="field">
+      <span>Nombre a mostrar <em>*</em></span>
+      <input name="display_name" maxlength="60" value="<%= v.display_name || '' %>" placeholder="Ej: María G., Bogotá">
+      <small>Puede ser un seudónimo o iniciales. Evita apellidos completos.</small>
+    </label>
+    <label class="field">
+      <span>Título <em>*</em></span>
+      <input name="title" maxlength="120" value="<%= v.title || '' %>" placeholder="Una frase que resuma la experiencia">
+    </label>
+    <label class="field">
+      <span>Testimonio <em>*</em></span>
+      <textarea name="body" rows="6" maxlength="3000"><%= v.body || '' %></textarea>
+    </label>
+
+    <label class="check" data-third <%= v.about === 'tercero' ? '' : 'hidden' %>>
+      <input type="checkbox" name="consent_third" value="1">
+      <span>Confirmo que la persona autorizó compartir su testimonio en Luminarum.</span>
+    </label>
+    <label class="check">
+      <input type="checkbox" name="consent_publish" value="1">
+      <span>Autorizo que, si es aprobado, este testimonio se publique en la página principal.</span>
+    </label>
+
+    <div class="form-actions">
+      <button class="btn btn-primary">Enviar para revisión ✦</button>
+    </div>
+  </form>
+
+  <section>
+    <h2 class="section-title left">Mis testimonios</h2>
+    <% if (!mine.length) { %>
+      <p class="muted">Aún no has enviado testimonios.</p>
+    <% } else { %>
+      <div class="stack">
+        <% mine.forEach((t) => { %>
+          <article class="card testimonial-mine">
+            <div class="row-between">
+              <span class="status status-<%= t.status %>"><%= statusLabel[t.status] %></span>
+              <span class="muted small"><%= fmtDate(t.created_at) %></span>
+            </div>
+            <h3><%= t.title %></h3>
+            <p class="clamp"><%= t.body %></p>
+            <p class="muted small">— <%= t.display_name %> · <%= t.about === 'propio' ? 'propio' : 'de otra persona' %></p>
+            <% if (t.status === 'rechazado' && t.review_note) { %><p class="note small">Nota del equipo: <%= t.review_note %></p><% } %>
+            <form method="post" action="/testimonios/<%= t.id %>/eliminar" class="inline" data-confirm="¿Eliminar este testimonio?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-link btn-sm">Eliminar</button>
+            </form>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>
