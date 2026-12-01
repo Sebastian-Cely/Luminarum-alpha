@@ -1,6 +1,9 @@
 # Dependencias
 node_modules/
 
+# Demo estática generada (GitHub Pages)
+dist/
+
 # Base de datos local (SQLite, incluye -wal y -shm)
 data/
 *.db

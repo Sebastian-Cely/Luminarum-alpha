@@ -1,5 +1,6 @@
 // Interacciones mínimas (sin dependencias). El sitio funciona sin JavaScript.
-document.addEventListener('DOMContentLoaded', () => {
+// La demo estática (GitHub Pages) vuelve a llamar a initPage() cada vez que cambia de pantalla.
+function initPage() {
   // Menú móvil
   const toggle = document.querySelector('.nav-toggle');
   const nav = document.getElementById('main-nav');
@@ -40,6 +41,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Envío automático al cambiar el rol (admin)
   document.querySelectorAll('select[data-autosubmit]').forEach((s) =>
-    s.addEventListener('change', () => s.form.submit())
+    s.addEventListener('change', () => s.form.requestSubmit())
   );
-});
+}
+
+window.LuminarumInitPage = initPage;
+document.addEventListener('DOMContentLoaded', initPage);

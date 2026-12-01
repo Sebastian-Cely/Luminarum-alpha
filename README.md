@@ -34,9 +34,40 @@ npm run create-admin -- tu@correo.com "Tu nombre" unaContraseñaSegura
 npm run dev                 # http://localhost:3000
 ```
 
-## Credenciales de prueba (revisión de contenido)
+## Demo en línea (revisión de contenido)
 
-Para revisar la plataforma desde cada tipo de usuario, carga los datos ficticios y arranca el servidor:
+**👉 https://sebastian-cely.github.io/Luminarum-alpha/**
+
+Es un prototipo para validar la experiencia de usuario y las funcionalidades. Usa las mismas pantallas, textos, estilos y reglas que la plataforma real, pero funciona completo en el navegador:
+
+- Los datos son **ficticios** y se guardan **solo en el navegador de quien la usa** (no hay servidor ni base de datos compartida). Dos personas no ven los cambios de la otra.
+- La barra superior tiene el botón **Reiniciar demo** para volver a los datos iniciales.
+- En **Ingresar** aparecen botones para entrar con un clic con cada cuenta de prueba.
+
+### Credenciales de prueba
+
+Todas las cuentas usan la contraseña **`luminarum123`**.
+
+| Perfil | Correo | Qué revisar |
+|--------|--------|-------------|
+| Visitante (sin cuenta) | — | Página principal, testimonios aprobados, **El proceso de sanación**, **Tratamiento de datos** y el formulario de registro (**Crea una aquí**). |
+| Administrador | `admin@demo.local` | Todo lo anterior y el panel **Admin**: aprobar o rechazar testimonios, gestionar los videos del proceso y cambiar los roles de los usuarios. |
+| Usuaria con casos | `ana@demo.local` | Tiene 4 casos cargados y un testimonio ya aprobado. Sirve para revisar **Mis casos** (editar y eliminar, con el nombre completo visible), **Cargar caso** y **Comunidad**. |
+| Usuario con testimonio pendiente | `luis@demo.local` | Tiene 3 casos cargados y un testimonio pendiente de aprobación. Sirve para ver cómo se ven los casos de otras personas (solo iniciales), seguir casos y enviar testimonios. |
+
+**Sugerencia de recorrido:** entra como Luis, guarda un caso de Ana desde **Comunidad** (botón «Guardar en mi perfil») y confirma que aparece en **Mis casos → En seguimiento**, sin el nombre completo. Luego sal, entra como administrador y aprueba el testimonio de Luis en **Admin** para verlo en la página principal.
+
+Al empezar, **El proceso de sanación** no tiene videos: el administrador puede agregar uno en **Admin → Videos** pegando un enlace de YouTube.
+
+### Cómo se publica
+
+Cada push a `main` ejecuta [el flujo de GitHub Actions](.github/workflows/ci.yml): prueba el servidor con Node 22 y 24, genera la demo con `npm run build:pages` y la publica en GitHub Pages.
+
+La demo se arma con [scripts/build-pages.js](scripts/build-pages.js): precompila las plantillas de `src/views`, reutiliza la validación y la anonimización del servidor (`src/cases.js`, `src/anonymize.js`) y los datos de [scripts/demo-data.js](scripts/demo-data.js). [demo/demo.js](demo/demo.js) reproduce en el navegador las rutas de `src/routes`; si cambias una ruta del servidor, actualiza también su equivalente en ese archivo.
+
+Para probarla en tu computador: `npm run build:pages` y abre `dist/` con cualquier servidor estático, por ejemplo `npx serve dist`.
+
+### Las mismas cuentas en tu computador (servidor real)
 
 ```bash
 npm install
@@ -45,20 +76,7 @@ npm run seed-demo           # crea los usuarios, casos y testimonios de prueba
 npm run dev                 # abre http://localhost:3000 e inicia sesión en /ingresar
 ```
 
-Todas las cuentas usan la contraseña **`luminarum123`**.
-
-| Perfil | Correo | Qué revisar |
-|--------|--------|-------------|
-| Visitante (sin cuenta) | — | Página principal, testimonios aprobados, **El proceso de sanación** (`/proceso`), **Tratamiento de datos** (`/privacidad`) y el formulario de registro (`/registro`). |
-| Administrador | `admin@demo.local` | Todo lo anterior y el panel **Administración** (`/admin`): aprobar o rechazar testimonios, gestionar los videos del proceso y cambiar los roles de los usuarios. |
-| Usuaria con casos | `ana@demo.local` | Tiene 4 casos cargados y un testimonio ya aprobado. Sirve para revisar **Mis casos** (editar y eliminar, con el nombre completo visible), **Cargar un caso** y **Casos de la comunidad**. |
-| Usuario con testimonio pendiente | `luis@demo.local` | Tiene 3 casos cargados y un testimonio pendiente de aprobación. Sirve para ver cómo se ven los casos de otras personas (solo iniciales), seguir casos y enviar testimonios. |
-
-**Sugerencia de recorrido:** entra como Luis, guarda un caso de Ana desde **Casos de la comunidad** (botón «Guardar en mi perfil») y confirma que aparece en **Mis casos → En seguimiento**, sin el nombre completo. Luego entra como administrador y aprueba el testimonio de Luis para verlo en la página principal.
-
-> Estas cuentas son **solo para pruebas locales**: existen únicamente en la base de datos creada con `npm run seed-demo`. El script se niega a ejecutarse con `NODE_ENV=production`, así que nunca deben existir en el sitio real.
-
-Para volver a empezar desde cero, borra la carpeta `data/` y ejecuta de nuevo `npm run seed-demo`.
+> En el servidor real estas cuentas existen **solo** si ejecutas `npm run seed-demo`, que se niega a correr con `NODE_ENV=production`. Para volver a empezar, borra la carpeta `data/` y ejecútalo de nuevo.
 
 ### Producción
 
@@ -81,11 +99,13 @@ Para volver a empezar desde cero, borra la carpeta `data/` y ejecuta de nuevo `n
 src/
   server.js        Express, seguridad (Helmet, CSP), sesiones
   db.js            Esquema SQLite
-  security.js      Cifrado, anonimización, CSRF
+  security.js      Cifrado y CSRF
+  anonymize.js     Iniciales y ocultamiento de datos (compartido con la demo)
   auth.js          Sesión, roles, mensajes
   cases.js         Validación del formulario de casos
   routes/          home, auth, proceso, casos, comunidad, mis-casos, testimonios, admin
   views/           Plantillas EJS
 public/            CSS, JS y favicon
-scripts/           create-admin, seed-demo
+scripts/           create-admin, seed-demo, demo-data, build-pages
+demo/              Demo estática para GitHub Pages
 ```

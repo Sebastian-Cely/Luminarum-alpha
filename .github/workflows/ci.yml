@@ -1,4 +1,4 @@
-name: CI
+name: CI y demo en GitHub Pages
 
 on:
   push:
@@ -9,15 +9,14 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
-    name: Node ${{ matrix.node }}
+    name: Pruebas (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: ci-${{ github.ref }}-${{ matrix.node }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -36,12 +35,12 @@ jobs:
 
       - name: Revisar sintaxis
         run: |
-          find src scripts public/js -name '*.js' -print0 | xargs -0 -n1 node --check
+          find src scripts public/js demo -name '*.js' -print0 | xargs -0 -n1 node --check
 
       - name: Auditoría de seguridad (dependencias de producción)
         run: npm audit --omit=dev --audit-level=high
 
-      - name: Prueba de arranque
+      - name: Prueba de arranque del servidor
         env:
           NODE_ENV: production
           PORT: 3000
@@ -63,3 +62,38 @@ jobs:
       - name: Log del servidor
         if: failure()
         run: cat server.log || true
+
+      - name: Construir demo estática
+        run: |
+          npm run build:pages
+          for f in dist/index.html dist/demo/demo.js dist/demo/templates.js dist/demo/shared.js dist/css/styles.css; do
+            test -s "$f" || { echo "Falta $f"; exit 1; }
+          done
+          node --check dist/demo/templates.js
+          node --check dist/demo/shared.js
+
+      - name: Subir demo para GitHub Pages
+        if: matrix.node == '24.x' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Publicar demo en GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v4

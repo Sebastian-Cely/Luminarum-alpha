@@ -12,7 +12,8 @@
     "start": "node --disable-warning=ExperimentalWarning src/server.js",
     "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
     "create-admin": "node --disable-warning=ExperimentalWarning scripts/create-admin.js",
-    "seed-demo": "node --disable-warning=ExperimentalWarning scripts/seed-demo.js"
+    "seed-demo": "node --disable-warning=ExperimentalWarning scripts/seed-demo.js",
+    "build:pages": "node scripts/build-pages.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
