@@ -17,7 +17,6 @@
           <span class="status status-<%= t.status %>"><%= t.status %></span>
           <span class="muted small">Enviado el <%= fmtDate(t.created_at) %> por <%= t.author_name %> (<%= t.author_email %>)</span>
         </div>
-        <h3><%= t.title %></h3>
         <p class="pre"><%= t.body %></p>
         <p class="muted small">Se mostrará como: <strong><%= t.display_name %></strong> · <%= t.about === 'propio' ? 'testimonio propio' : 'testimonio de otra persona (con autorización declarada)' %></p>
         <form method="post" action="/admin/testimonios/<%= t.id %>" class="moderation-form">

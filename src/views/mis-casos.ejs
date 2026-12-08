@@ -3,19 +3,20 @@
 <header class="page-head">
   <div class="eyebrow">APARTADO IV</div>
   <h1 class="page-title">Mis casos</h1>
-  <div class="separator">✦</div>
-  <p class="description">Los casos que cargaste puedes editarlos o eliminarlos. Los que sigues desde la comunidad son de solo lectura.</p>
+  <div class="separator" aria-hidden="true">ᛝ</div>
+  <p class="description">Consulta y gestiona los casos que compartiste, y haz seguimiento a los casos de la comunidad que decidiste acompañar.</p>
 </header>
 
 <div class="toolbar">
   <div class="segmented" role="tablist">
-    <a href="/mis-casos" role="tab" aria-selected="<%= tab === 'cargados' %>" class="<%= tab === 'cargados' ? 'on' : '' %>">✎ Cargados por mí <span class="count"><%= own.length %></span></a>
-    <a href="/mis-casos?vista=seguimiento" role="tab" aria-selected="<%= tab === 'seguimiento' %>" class="<%= tab === 'seguimiento' ? 'on' : '' %>">★ En seguimiento <span class="count"><%= following.length %></span></a>
+    <a href="/mis-casos" role="tab" aria-selected="<%= tab === 'cargados' %>" class="<%= tab === 'cargados' ? 'on' : '' %>">Mis casos cargados <span class="count"><%= own.length %></span></a>
+    <a href="/mis-casos?vista=seguimiento" role="tab" aria-selected="<%= tab === 'seguimiento' %>" class="<%= tab === 'seguimiento' ? 'on' : '' %>">Casos en seguimiento <span class="count"><%= following.length %></span></a>
   </div>
   <a href="/casos/nuevo" class="btn btn-primary btn-sm">+ Cargar caso</a>
 </div>
 
 <% if (tab === 'cargados') { %>
+  <p class="tab-help muted">Los casos que tú compartiste. Puedes editarlos o eliminarlos en cualquier momento.</p>
   <% if (!own.length) { %>
     <div class="card empty"><p>Todavía no has cargado casos. <a href="/casos/nuevo">Carga tu primer caso</a>.</p></div>
   <% } else { %>
@@ -23,17 +24,17 @@
       <% own.forEach((c) => { %>
         <details class="case-card own">
           <summary>
-            <span class="case-avatar" aria-hidden="true"><%= c.initials.replace(/[.\s]/g, '') %></span>
+            <span class="case-avatar" aria-hidden="true"><%= c.initials %></span>
             <span class="case-summary">
               <strong><%= c.full_name %></strong>
               <span class="muted"><%= [c.age != null ? c.age + ' años' : null, c.gender, c.country].filter(Boolean).join(' · ') %></span>
             </span>
             <span class="tag tag-own">Cargado por mí</span>
-            <span class="case-code"><%= c.code %></span>
+            <span class="case-code" title="Código de referencia del caso">Código <%= c.code %></span>
             <span class="chev" aria-hidden="true">⌄</span>
           </summary>
           <div class="case-body">
-            <p class="muted small">La comunidad lo ve como <strong><%= c.initials %></strong> · <%= c.followers %> <%= c.followers === 1 ? 'persona lo acompaña' : 'personas lo acompañan' %></p>
+            <p class="muted small">La comunidad lo ve como <strong><%= c.display_name %></strong> · <%= c.followers %> <%= c.followers === 1 ? 'persona lo acompaña' : 'personas lo acompañan' %></p>
             <%- include('partials/case-details', { c }) %>
             <div class="case-actions">
               <span class="muted small">Cargado el <%= fmtDate(c.created_at) %><% if (c.updated_at !== c.created_at) { %> · editado el <%= fmtDate(c.updated_at) %><% } %></span>
@@ -51,30 +52,43 @@
     </div>
   <% } %>
 <% } else { %>
+  <%- include('partials/save-help') %>
   <% if (!following.length) { %>
-    <div class="card empty"><p>Aún no sigues casos. Explora la <a href="/comunidad">comunidad</a> y guarda los que quieras acompañar.</p></div>
+    <div class="card empty"><p>Aún no acompañas casos. Explora los <a href="/comunidad">casos de la comunidad</a> y guarda los que quieras acompañar.</p></div>
   <% } else { %>
     <div class="case-list">
       <% following.forEach((c) => { %>
         <details class="case-card">
           <summary>
-            <span class="case-avatar" aria-hidden="true"><%= c.initials.replace(/[.\s]/g, '') %></span>
+            <span class="case-avatar" aria-hidden="true"><%= c.initials %></span>
             <span class="case-summary">
-              <strong><%= c.initials %></strong>
+              <strong><%= c.display_name %></strong>
               <span class="muted"><%= [c.age != null ? c.age + ' años' : null, c.gender, c.country].filter(Boolean).join(' · ') %></span>
             </span>
-            <span class="tag tag-follow">En seguimiento</span>
-            <span class="case-code"><%= c.code %></span>
+            <span class="day-chip stage-<%= c.progress.stage %>" title="<%= c.progress.message %>">Día <%= c.progress.days %></span>
+            <span class="case-code" title="Código de referencia del caso">Código <%= c.code %></span>
             <span class="chev" aria-hidden="true">⌄</span>
           </summary>
           <div class="case-body">
+            <div class="progress-box">
+              <div class="progress-head">
+                <strong>Llevas <%= c.progress.days %> <%= c.progress.days === 1 ? 'día' : 'días' %> acompañando este caso</strong>
+                <span class="muted small">desde el <%= fmtDate(c.followed_at) %></span>
+              </div>
+              <div class="progress">
+                <progress max="7" value="<%= Math.min(c.progress.days, 7) %>" aria-label="Días de acompañamiento: <%= c.progress.days %> de 7 recomendados"></progress>
+                <span class="progress-mark" title="Mínimo: 3 días" aria-hidden="true"></span>
+              </div>
+              <div class="progress-legend small muted"><span class="lg-min">Mínimo · 3 días</span><span class="lg-rec">Recomendado · 7 días</span></div>
+              <p class="small"><%= c.progress.message %></p>
+            </div>
             <%- include('partials/case-details', { c }) %>
             <div class="case-actions">
-              <span class="muted small">Lo sigues desde el <%= fmtDate(c.followed_at) %></span>
+              <span class="muted small">Solo lectura: lo cargó otro miembro de la comunidad.</span>
               <form method="post" action="/comunidad/<%= c.id %>/dejar" class="inline">
                 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <input type="hidden" name="volver" value="/mis-casos?vista=seguimiento">
-                <button class="btn btn-ghost btn-sm">Dejar de seguir</button>
+                <button class="btn btn-ghost btn-sm">Dejar de acompañar</button>
               </form>
             </div>
           </div>

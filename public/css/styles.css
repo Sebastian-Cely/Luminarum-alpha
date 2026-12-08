@@ -1,5 +1,5 @@
 /* ==========================================================
-   Luminarum · Sanación energética
+   Luminarum · Acompañamiento Energético
    Misma identidad visual que luminarum.co
    ========================================================== */
 
@@ -29,7 +29,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: 'Montserrat', sans-serif;
+  font-family: 'Montserrat', 'Noto Sans Runic', sans-serif;
   color: var(--text);
   line-height: 1.6;
   background:
@@ -48,7 +48,7 @@ a:hover { color: var(--purple-light); }
 .rune {
   position: fixed;
   color: rgba(104, 48, 172, 0.07);
-  font-family: 'Cinzel', serif;
+  font-family: 'Cinzel', 'Noto Sans Runic', serif;
   font-size: 350px;
   pointer-events: none;
   z-index: 0;
@@ -79,13 +79,13 @@ a:hover { color: var(--purple-light); }
   display: grid; place-items: center;
   border-radius: 50%;
   border: 1.5px solid rgba(115, 55, 184, 0.35);
-  font-family: 'Cinzel', serif;
+  font-family: 'Cinzel', 'Noto Sans Runic', serif;
   font-size: 26px;
   color: var(--purple);
   box-shadow: 0 0 18px rgba(143, 75, 213, 0.15), inset 0 0 12px rgba(143, 75, 213, 0.08);
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
-.brand-text strong { font-family: 'Cinzel', serif; font-size: 20px; letter-spacing: 4px; font-weight: 600; }
+.brand-text strong { font-family: 'Cinzel', 'Noto Sans Runic', serif; font-size: 20px; letter-spacing: 4px; font-weight: 600; }
 .brand-text small { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--purple-light); font-weight: 600; }
 
 .main-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -134,7 +134,7 @@ a:hover { color: var(--purple-light); }
 }
 .eyebrow::before, .eyebrow::after { content: ""; width: 55px; height: 1px; background: var(--purple-light); }
 
-h1, h2, h3, .page-title, .section-title, .card-title { font-family: 'Cinzel', serif; color: var(--purple-dark); font-weight: 600; line-height: 1.2; }
+h1, h2, h3, .page-title, .section-title, .card-title { font-family: 'Cinzel', 'Noto Sans Runic', serif; color: var(--purple-dark); font-weight: 600; line-height: 1.2; }
 
 .hero h1 { font-size: clamp(34px, 4.6vw, 64px); line-height: 1.12; }
 .hero h1 span { display: block; color: var(--purple); }
@@ -190,7 +190,7 @@ h1, h2, h3, .page-title, .section-title, .card-title { font-family: 'Cinzel', se
 }
 .magic-circle::before { inset: 20px; animation: spin 60s linear infinite; }
 .magic-circle::after { inset: 45px; animation: spin 90s linear infinite reverse; }
-.magic-symbol { font-size: 160px; color: var(--purple); z-index: 1; font-family: 'Cinzel', serif; }
+.magic-symbol { font-size: 160px; color: var(--purple); z-index: 1; font-family: 'Cinzel', 'Noto Sans Runic', serif; }
 
 .magic-circle.small { position: relative; width: 200px; height: 200px; }
 .magic-circle.small .magic-symbol { font-size: 80px; }
@@ -211,7 +211,7 @@ h1, h2, h3, .page-title, .section-title, .card-title { font-family: 'Cinzel', se
   box-shadow: var(--shadow);
   display: flex; flex-direction: column; align-items: center;
 }
-.hero-stats strong { font-family: 'Cinzel', serif; font-size: 26px; color: var(--purple); line-height: 1; }
+.hero-stats strong { font-family: 'Cinzel', 'Noto Sans Runic', serif; font-size: 26px; color: var(--purple); line-height: 1; }
 .hero-stats span { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; color: var(--text-soft); }
 
 /* ---------- Cajas de la página principal ---------- */
@@ -246,7 +246,7 @@ h1, h2, h3, .page-title, .section-title, .card-title { font-family: 'Cinzel', se
 }
 .box:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: rgba(128, 66, 191, 0.35); color: var(--text); }
 .box:hover::after { transform: rotate(45deg) scale(1.1); }
-.box-num { position: absolute; top: 18px; right: 22px; font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 3px; color: var(--purple-light); }
+.box-num { position: absolute; top: 18px; right: 22px; font-family: 'Cinzel', 'Noto Sans Runic', serif; font-size: 14px; letter-spacing: 3px; color: var(--purple-light); }
 .box-icon {
   width: 58px; height: 58px; display: grid; place-items: center;
   border-radius: 50%;
@@ -269,7 +269,7 @@ h1, h2, h3, .page-title, .section-title, .card-title { font-family: 'Cinzel', se
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
 }
-.quote-mark { position: absolute; top: -8px; left: 22px; font-family: 'Cinzel', serif; font-size: 84px; color: rgba(142, 68, 216, 0.25); line-height: 1; }
+.quote-mark { position: absolute; top: -8px; left: 22px; font-family: 'Cinzel', 'Noto Sans Runic', serif; font-size: 84px; color: rgba(142, 68, 216, 0.25); line-height: 1; }
 .testimonial h3 { font-size: 18px; margin-bottom: 10px; position: relative; }
 .testimonial blockquote { color: var(--text-soft); font-size: 15px; white-space: pre-line; }
 .testimonial figcaption { margin-top: 16px; font-weight: 700; color: var(--purple); font-size: 14px; }
@@ -298,7 +298,7 @@ h1, h2, h3, .page-title, .section-title, .card-title { font-family: 'Cinzel', se
   padding: 13px 28px;
   border-radius: 50px;
   border: 1px solid transparent;
-  font-family: 'Montserrat', sans-serif;
+  font-family: 'Montserrat', 'Noto Sans Runic', sans-serif;
   font-weight: 700; font-size: 14px; letter-spacing: 1px;
   text-decoration: none; cursor: pointer;
   transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
@@ -331,7 +331,7 @@ form.inline { display: inline; }
 .form { display: grid; gap: 18px; }
 .form fieldset { border: none; display: grid; gap: 16px; padding-top: 6px; }
 .form legend {
-  font-family: 'Cinzel', serif; font-size: 18px; color: var(--purple-dark); font-weight: 600;
+  font-family: 'Cinzel', 'Noto Sans Runic', serif; font-size: 18px; color: var(--purple-dark); font-weight: 600;
   padding-bottom: 10px; margin-bottom: 4px; width: 100%;
   border-bottom: 1px solid var(--line);
 }
@@ -405,13 +405,13 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   display: grid; place-items: center; border-radius: 50%;
   background: linear-gradient(135deg, #ead9fa, #f3eaff);
   border: 1.5px solid rgba(115, 55, 184, 0.3);
-  font-family: 'Cinzel', serif; font-weight: 700; color: var(--purple);
+  font-family: 'Cinzel', 'Noto Sans Runic', serif; font-weight: 700; color: var(--purple);
 }
 .case-own .case-avatar, .case-card.own .case-avatar { background: linear-gradient(120deg, #32105f, #571a99); color: #fff; }
 .case-summary { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.case-summary strong { font-family: 'Cinzel', serif; font-size: 17px; color: var(--purple-dark); }
+.case-summary strong { font-family: 'Cinzel', 'Noto Sans Runic', serif; font-size: 17px; color: var(--purple-dark); }
 .case-summary .muted { font-size: 13px; }
-.case-code { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 2px; color: var(--purple-light); white-space: nowrap; }
+.case-code { font-family: 'Cinzel', 'Noto Sans Runic', serif; font-size: 12px; letter-spacing: 2px; color: var(--purple-light); white-space: nowrap; }
 .chev { font-size: 20px; color: var(--purple); transition: transform 0.25s; }
 .case-card[open] .chev { transform: rotate(180deg); }
 .case-body { padding: 4px 24px 22px 90px; }
@@ -462,7 +462,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   width: 44px; height: 44px; display: grid; place-items: center;
   border-radius: 50%; margin-bottom: 14px;
   background: linear-gradient(120deg, #32105f, #571a99); color: #fff;
-  font-family: 'Cinzel', serif; font-weight: 700; font-size: 18px;
+  font-family: 'Cinzel', 'Noto Sans Runic', serif; font-weight: 700; font-size: 18px;
 }
 .steps h3 { font-size: 17px; margin-bottom: 8px; }
 .steps p { font-size: 14px; color: var(--text-soft); }
@@ -504,7 +504,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 }
 .footer-content { position: relative; z-index: 1; }
 .footer-icons { font-size: 24px; letter-spacing: 25px; margin-bottom: 15px; }
-.site-footer p { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 4px; }
+.site-footer p { font-family: 'Cinzel', 'Noto Sans Runic', serif; font-size: 12px; letter-spacing: 4px; }
 .footer-links { margin-top: 12px; }
 .footer-links a { color: #d9c4f5; font-size: 12px; }
 .footer-links a:hover { color: #fff; }
@@ -573,3 +573,150 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   .video-admin { flex-direction: column; }
   .footer-icons { letter-spacing: 12px; }
 }
+
+/* ==========================================================
+   Identidad v2: logo oficial, runas y acompañamiento energético
+   ========================================================== */
+
+/* Logo en el encabezado (solo el símbolo) */
+img.brand-mark { padding: 5px; background: rgba(255, 255, 255, 0.9); object-fit: contain; }
+
+/* Logo completo en la portada */
+.hero-logo {
+  position: relative; z-index: 1;
+  width: min(420px, 82vw); height: auto;
+  filter: drop-shadow(0 14px 30px rgba(72, 22, 139, 0.12));
+}
+.hero-logo.small { width: min(240px, 60vw); }
+.logo-halo {
+  position: absolute; width: min(400px, 78vw); aspect-ratio: 1; border-radius: 50%;
+  box-shadow: 0 0 40px rgba(143, 75, 213, 0.12), inset 0 0 40px rgba(143, 75, 213, 0.08);
+  animation: glow 5s infinite alternate;
+}
+.hero h1 { font-size: clamp(26px, 3vw, 42px); line-height: 1.22; }
+.auth-logo { display: block; margin: 0 auto 10px; width: 84px; height: 84px; }
+
+/* Runas como iconos */
+.box-icon { font-family: 'Noto Sans Runic', 'Cinzel', serif; font-size: 30px; }
+.separator { font-family: 'Noto Sans Runic', serif; font-size: 26px; }
+.box-link { font-family: 'Montserrat', 'Noto Sans Runic', sans-serif; }
+.footer-icons { font-family: 'Noto Sans Runic', serif; }
+.rune-badge {
+  width: 52px; height: 52px; flex-shrink: 0;
+  display: grid; place-items: center; border-radius: 50%;
+  background: linear-gradient(135deg, #ead9fa, #f3eaff); border: 1px solid var(--line);
+  font-family: 'Noto Sans Runic', serif; font-size: 26px; color: var(--purple);
+}
+
+/* Proceso energético */
+.subsection-title { font-size: 22px; text-align: center; margin: 44px 0 20px; }
+.steps-overview {
+  list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+}
+.steps-overview li {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 18px 8px 8px; border-radius: 50px;
+  background: rgba(255, 255, 255, 0.85); border: 1px solid var(--line); box-shadow: var(--shadow);
+  font-weight: 600; font-size: 14px; color: var(--purple-dark);
+}
+.steps-overview span {
+  width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
+  background: linear-gradient(120deg, #32105f, #571a99); color: #fff; font-family: 'Cinzel', serif; font-weight: 700;
+}
+.steps-detail { list-style: none; display: grid; gap: 16px; max-width: 880px; margin: 0 auto; }
+.steps-detail li { display: flex; gap: 20px; align-items: flex-start; padding: 24px 28px; }
+.steps-detail .step-num { margin: 0; flex-shrink: 0; }
+.steps-detail h4 { font-family: 'Cinzel', 'Noto Sans Runic', serif; font-size: 18px; color: var(--purple-dark); margin-bottom: 6px; }
+.steps-detail p { color: var(--text-soft); font-size: 15px; }
+.steps-detail p + p { margin-top: 8px; }
+.technique-list { margin: 10px 0 10px 4px; list-style: none; display: grid; gap: 6px; }
+.technique-list li { all: unset; display: flex; gap: 10px; align-items: center; font-weight: 600; color: var(--purple); font-size: 15px; }
+.technique-list li::before { content: "ᛝ"; font-family: 'Noto Sans Runic', serif; color: var(--purple-light); }
+.duration { display: flex; gap: 20px; align-items: flex-start; max-width: 880px; margin: 26px auto 0; background: linear-gradient(135deg, #f6efff, #fbf8ff); }
+.duration h3 { font-size: 18px; margin-bottom: 6px; }
+.duration p { color: var(--text-soft); font-size: 15px; }
+.duration p + p { margin-top: 8px; }
+.steps-section .note { max-width: 880px; margin-left: auto; margin-right: auto; text-align: center; }
+.video-main.support { margin-bottom: 0; }
+.video-main.support .video-grid { margin-top: 22px; }
+.video-placeholder .rune-badge { width: 84px; height: 84px; font-size: 42px; }
+
+/* YouTube con carga diferida */
+.yt-lite { position: absolute; inset: 0; display: block; cursor: pointer; }
+.yt-lite img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.92; transition: opacity 0.2s; }
+.yt-lite:hover img { opacity: 1; }
+.yt-play {
+  position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; transform: translate(-50%, -50%);
+  border-radius: 50%; background: linear-gradient(120deg, #32105f, #571a99);
+  box-shadow: 0 10px 30px rgba(40, 16, 77, 0.45); transition: transform 0.2s;
+}
+.yt-play::after {
+  content: ""; position: absolute; left: 31px; top: 24px;
+  border-style: solid; border-width: 14px 0 14px 22px; border-color: transparent transparent transparent #fff;
+}
+.yt-lite:hover .yt-play { transform: translate(-50%, -50%) scale(1.06); }
+
+/* Formulario de casos: vista previa del nombre de referencia */
+.name-preview { margin-top: -6px; }
+.name-preview strong { color: var(--purple); font-family: 'Cinzel', 'Noto Sans Runic', serif; font-size: 15px; }
+
+/* Explicación de guardar casos */
+.save-help {
+  display: flex; gap: 18px; align-items: flex-start;
+  padding: 20px 24px; margin-bottom: 24px; border-radius: var(--radius);
+  background: linear-gradient(135deg, #ead9fa, #f3eaff); border: 1px solid var(--line);
+  color: var(--text-soft); font-size: 14.5px;
+}
+.save-help p + p { margin-top: 8px; }
+.save-help strong { color: var(--purple-dark); }
+.btn-sample {
+  display: inline-block; padding: 1px 10px; border-radius: 50px; white-space: nowrap;
+  background: linear-gradient(120deg, #32105f, #571a99); color: #fff; font-weight: 700; font-size: 12px;
+}
+.tab-help { margin: -8px 0 16px; font-size: 14px; }
+
+/* Seguimiento: contador de días */
+.day-chip { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 5px 12px; border-radius: 50px; white-space: nowrap; }
+.day-chip.stage-inicio { background: #fff4dc; color: #8a5a00; }
+.day-chip.stage-minimo { background: var(--lavender); color: var(--purple); }
+.day-chip.stage-recomendado { background: #ecf7f1; color: var(--ok); }
+.progress-box { padding: 16px 18px; margin-bottom: 18px; border-radius: 16px; background: linear-gradient(135deg, #f6efff, #fbf8ff); border: 1px solid var(--line); }
+.progress-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; margin-bottom: 10px; color: var(--purple-dark); }
+.progress { position: relative; }
+.progress progress {
+  display: block; width: 100%; height: 12px; border: none; border-radius: 50px; overflow: hidden;
+  background: rgba(142, 68, 216, 0.15); appearance: none; -webkit-appearance: none;
+}
+.progress progress::-webkit-progress-bar { background: rgba(142, 68, 216, 0.15); border-radius: 50px; }
+.progress progress::-webkit-progress-value { background: linear-gradient(90deg, #571a99, #8e44d8); border-radius: 50px; }
+.progress progress::-moz-progress-bar { background: linear-gradient(90deg, #571a99, #8e44d8); border-radius: 50px; }
+.progress-mark { position: absolute; top: -3px; bottom: -3px; left: calc(3 / 7 * 100%); width: 2px; background: var(--purple-dark); border-radius: 2px; }
+.progress-legend { position: relative; height: 20px; margin-top: 6px; }
+.progress-legend .lg-min { position: absolute; left: calc(3 / 7 * 100%); transform: translateX(-50%); white-space: nowrap; }
+.progress-legend .lg-rec { position: absolute; right: 0; white-space: nowrap; }
+.progress-box p { margin-top: 8px; color: var(--text-soft); }
+
+/* Admin */
+.admin-help { margin-bottom: 14px; }
+.search-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.search-row input { flex: 1; min-width: 220px; }
+
+@media (max-width: 600px) {
+  .steps-detail li { padding: 20px 18px; gap: 14px; }
+  .duration, .save-help { flex-direction: column; }
+  .progress-legend { height: auto; display: flex; justify-content: space-between; gap: 8px; }
+  .progress-legend .lg-min, .progress-legend .lg-rec { position: static; transform: none; }
+}
+.case-body > p + .case-fields { margin-top: 14px; }
+
+/* ---------- Modo demo (DEMO_MODE=true o demo de GitHub Pages) ---------- */
+.demo-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center;
+  padding: 8px 16px; background: var(--purple-dark); color: var(--white); font: 500 13px/1.4 'Montserrat', sans-serif; text-align: center; }
+.demo-bar button { background: transparent; color: inherit; border: 1px solid rgba(255,255,255,.5); border-radius: 999px;
+  padding: 4px 12px; font: inherit; cursor: pointer; }
+.demo-bar button:hover { background: rgba(255,255,255,.12); }
+.demo-accounts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 16px;
+  padding: 12px; border: 1px dashed var(--purple-light); border-radius: 14px; background: var(--lavender-soft); font-size: 13px; }
+.demo-accounts p { width: 100%; margin: 0; text-align: center; color: var(--text-soft); }
+.demo-bar form.inline { display: inline; }
+.demo-accounts code { font-weight: 700; color: var(--purple); }

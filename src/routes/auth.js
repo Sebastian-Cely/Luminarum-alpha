@@ -35,7 +35,7 @@ router.post('/ingresar', limiter, (req, res) => {
   const returnTo = req.session.returnTo;
   req.session = null; // rota la sesión al autenticarse
   req.session = { userId: user.id };
-  flash(req, 'ok', `Bienvenida/o, ${user.name.split(' ')[0]} ✦`);
+  flash(req, 'ok', `Bienvenida/o, ${user.name.split(' ')[0]}.`);
   res.redirect(returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/');
 });
 
@@ -68,7 +68,7 @@ router.post('/registro', limiter, (req, res) => {
     .run(name, email, hash);
   req.session = null;
   req.session = { userId: Number(lastInsertRowid) };
-  flash(req, 'ok', 'Tu cuenta fue creada. ¡Bienvenida/o a la comunidad! ✦');
+  flash(req, 'ok', 'Tu cuenta fue creada. ¡Bienvenida/o a la comunidad!');
   res.redirect('/');
 });
 

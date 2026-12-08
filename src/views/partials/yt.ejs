@@ -1,0 +1,9 @@
+<%# Video de YouTube con carga diferida: muestra la miniatura y solo carga el reproductor al hacer clic.
+    Recibe: v (video con youtube_id y title). Sin JavaScript, el enlace abre el video en YouTube. %>
+<div class="video-frame">
+  <a class="yt-lite" href="https://www.youtube.com/watch?v=<%= v.youtube_id %>" target="_blank" rel="noopener"
+     data-yt="<%= v.youtube_id %>" data-title="<%= v.title %>" aria-label="Reproducir: <%= v.title %>">
+    <img src="https://i.ytimg.com/vi/<%= v.youtube_id %>/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
+    <span class="yt-play" aria-hidden="true"></span>
+  </a>
+</div>

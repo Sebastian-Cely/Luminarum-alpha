@@ -1,10 +1,11 @@
 <header class="page-head">
   <div class="eyebrow">ADMINISTRACIÓN</div>
   <h1 class="page-title"><%= title %></h1>
-  <div class="separator">✦</div>
+  <div class="separator" aria-hidden="true">ᛝ</div>
 </header>
 <div class="toolbar">
   <div class="segmented">
+    <a href="/admin/casos" class="<%= active === 'casos' ? 'on' : '' %>">Casos</a>
     <a href="/admin/testimonios" class="<%= active === 'testimonios' ? 'on' : '' %>">Testimonios<% if (locals.pendingTestimonials) { %> <span class="count"><%= pendingTestimonials %></span><% } %></a>
     <a href="/admin/videos" class="<%= active === 'videos' ? 'on' : '' %>">Videos</a>
     <a href="/admin/usuarios" class="<%= active === 'usuarios' ? 'on' : '' %>">Usuarios</a>

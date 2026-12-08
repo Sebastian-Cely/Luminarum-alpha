@@ -4,7 +4,7 @@
 <header class="page-head">
   <div class="eyebrow">APARTADO V</div>
   <h1 class="page-title">Testimonios</h1>
-  <div class="separator">✦</div>
+  <div class="separator" aria-hidden="true">ᛝ</div>
   <p class="description">Comparte tu experiencia o la de alguien más. Un administrador revisará cada testimonio antes de publicarlo en la página principal.</p>
 </header>
 
@@ -27,11 +27,7 @@
     <label class="field">
       <span>Nombre a mostrar <em>*</em></span>
       <input name="display_name" maxlength="60" value="<%= v.display_name || '' %>" placeholder="Ej: María G., Bogotá">
-      <small>Puede ser un seudónimo o iniciales. Evita apellidos completos.</small>
-    </label>
-    <label class="field">
-      <span>Título <em>*</em></span>
-      <input name="title" maxlength="120" value="<%= v.title || '' %>" placeholder="Una frase que resuma la experiencia">
+      <small>Nombre y ciudad, por ejemplo «María G., Bogotá». Puede ser un seudónimo; evita apellidos completos.</small>
     </label>
     <label class="field">
       <span>Testimonio <em>*</em></span>
@@ -48,7 +44,7 @@
     </label>
 
     <div class="form-actions">
-      <button class="btn btn-primary">Enviar para revisión ✦</button>
+      <button class="btn btn-primary">Enviar para revisión</button>
     </div>
   </form>
 
@@ -64,7 +60,6 @@
               <span class="status status-<%= t.status %>"><%= statusLabel[t.status] %></span>
               <span class="muted small"><%= fmtDate(t.created_at) %></span>
             </div>
-            <h3><%= t.title %></h3>
             <p class="clamp"><%= t.body %></p>
             <p class="muted small">— <%= t.display_name %> · <%= t.about === 'propio' ? 'propio' : 'de otra persona' %></p>
             <% if (t.status === 'rechazado' && t.review_note) { %><p class="note small">Nota del equipo: <%= t.review_note %></p><% } %>

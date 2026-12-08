@@ -1,8 +1,8 @@
 {
-  "name": "luminarum-sanacion",
+  "name": "luminarum-acompanamiento",
   "version": "0.1.0",
   "private": true,
-  "description": "Plataforma de casos y sanación energética de Luminarum",
+  "description": "Plataforma de acompañamiento energético de Luminarum",
   "main": "src/server.js",
   "type": "commonjs",
   "engines": {

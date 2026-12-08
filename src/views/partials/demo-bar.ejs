@@ -1,0 +1,10 @@
+<%# Barra del modo demo (DEMO_MODE=true en el servidor, o la demo de GitHub Pages). %>
+<div class="demo-bar" role="note">
+  <span><strong>Prototipo de demostración.</strong> <%= demo.note %></span>
+  <% if (demo.canReset) { %>
+    <form method="post" action="/demo/reiniciar" class="inline" data-confirm="¿Borrar los cambios hechos en la demo y volver a los datos iniciales?">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit">Reiniciar demo</button>
+    </form>
+  <% } %>
+</div>

@@ -3,9 +3,9 @@
 <section class="auth">
   <form method="post" action="/registro" class="card form auth-card">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <div class="magic-circle tiny" aria-hidden="true"><div class="magic-symbol">ᛟ</div></div>
+    <img class="auth-logo" src="/img/simbolo-192.png" alt="" width="84" height="84">
     <h1 class="page-title small">Crear cuenta</h1>
-    <div class="separator">✦</div>
+    <div class="separator" aria-hidden="true">ᛝ</div>
     <% if (locals.error) { %><div class="flash flash-error" role="alert"><%= error %></div><% } %>
     <label class="field">
       <span>Nombre</span>
@@ -28,7 +28,7 @@
       <input type="checkbox" name="terms" value="1" required>
       <span>Acepto la <a href="/privacidad" target="_blank">política de tratamiento de datos</a>.</span>
     </label>
-    <button class="btn btn-primary block">Crear cuenta ✦</button>
+    <button class="btn btn-primary block">Crear cuenta</button>
     <p class="center muted small">¿Ya tienes cuenta? <a href="/ingresar">Ingresa</a></p>
   </form>
 </section>

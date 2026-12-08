@@ -13,7 +13,7 @@ const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
 if (existing) {
   db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(existing.id);
   if (password) db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(bcrypt.hashSync(password, 12), existing.id);
-  console.log(`✦ ${email} ahora es administrador.`);
+  console.log(`${email} ahora es administrador.`);
 } else {
   if (!name || !password || password.length < 8) {
     console.error('Para crear un usuario nuevo indica nombre y una contraseña de al menos 8 caracteres.');
@@ -21,5 +21,5 @@ if (existing) {
   }
   db.prepare("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')")
     .run(name, email.toLowerCase(), bcrypt.hashSync(password, 12));
-  console.log(`✦ Administrador ${email} creado.`);
+  console.log(`Administrador ${email} creado.`);
 }

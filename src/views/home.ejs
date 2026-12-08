@@ -1,16 +1,18 @@
 <%- include('partials/head') %>
 
 <section class="hero">
-  <div class="illustration" aria-hidden="true">
-    <div class="magic-circle"><div class="magic-symbol">ᛉ</div></div>
+  <div class="illustration">
+    <div class="logo-halo" aria-hidden="true"></div>
+    <img class="hero-logo" src="/img/logo-luminarum-520.png" width="520" height="520"
+      alt="Luminarum · Academia de Artes Mágikas y Esotéricas" fetchpriority="high">
   </div>
   <div class="message">
-    <div class="eyebrow">SANACIÓN ENERGÉTICA</div>
-    <h1>Un círculo de luz <span>que sana en comunidad</span></h1>
-    <div class="separator">✦</div>
+    <div class="eyebrow">ACOMPAÑAMIENTO ENERGÉTICO</div>
+    <h1>Un espacio mágico donde direccionamos conscientemente la energía <span>y la transformamos en intención</span></h1>
+    <div class="separator" aria-hidden="true">ᛝ</div>
     <p class="description">
-      Comparte los casos de las personas que deseas acompañar, conecta con los casos
-      de la comunidad y envía tu intención sanadora. Juntos, cada luz se multiplica.
+      Comparte un caso, conecta con las experiencias de la comunidad y dirige conscientemente tu energía
+      para acompañar a otras personas. Cada intención suma y cada aporte fortalece nuestro espacio colectivo.
     </p>
     <% if (stats) { %>
       <div class="hero-stats">
@@ -27,61 +29,61 @@
   </div>
 </section>
 
+<%# Cada caja lleva una runa del Futhark antiguo asociada a su propósito. %>
 <section class="boxes" aria-label="Apartados de la plataforma">
   <a class="box" href="/proceso">
     <span class="box-num">I</span>
-    <span class="box-icon" aria-hidden="true">☾</span>
-    <h2>El proceso de sanación</h2>
-    <p>Video guía de la plataforma, la dinámica de trabajo y sonidos de apoyo para la concentración.</p>
-    <span class="box-link">Entrar ✦</span>
+    <span class="box-icon" aria-hidden="true" title="Dagaz · transformación y despertar">ᛞ</span>
+    <h2>Proceso energético</h2>
+    <p>Cómo funciona la plataforma, la dinámica del acompañamiento energético y el sonido para entrar en estado Alfa.</p>
+    <span class="box-link">Entrar ᛝ</span>
   </a>
   <a class="box" href="/casos/nuevo">
     <span class="box-num">II</span>
-    <span class="box-icon" aria-hidden="true">✎</span>
+    <span class="box-icon" aria-hidden="true" title="Algiz · protección">ᛉ</span>
     <h2>Cargar un caso</h2>
     <p>Registra a la persona que deseas acompañar, con su autorización y datos protegidos.</p>
-    <span class="box-link">Entrar ✦</span>
+    <span class="box-link">Entrar ᛝ</span>
   </a>
   <a class="box" href="/comunidad">
     <span class="box-num">III</span>
-    <span class="box-icon" aria-hidden="true">✺</span>
+    <span class="box-icon" aria-hidden="true" title="Gebo · conexión y entrega">ᚷ</span>
     <h2>Casos de la comunidad</h2>
-    <p>Cinco casos anónimos, al azar o los más recientes. Guárdalos para hacerles seguimiento.</p>
-    <span class="box-link">Entrar ✦</span>
+    <p>Consulta los casos compartidos y elige a quién vas a acompañar. Guárdalos para hacerles seguimiento.</p>
+    <span class="box-link">Entrar ᛝ</span>
   </a>
   <a class="box" href="/mis-casos">
     <span class="box-num">IV</span>
-    <span class="box-icon" aria-hidden="true">☆</span>
+    <span class="box-icon" aria-hidden="true" title="Berkano · renovación y recuperación">ᛒ</span>
     <h2>Mis casos</h2>
-    <p>Gestiona los casos que cargaste y los que acompañas desde la comunidad.</p>
-    <span class="box-link">Entrar ✦</span>
+    <p>Gestiona los casos que compartiste y los de la comunidad que guardaste para acompañar.</p>
+    <span class="box-link">Entrar ᛝ</span>
   </a>
   <a class="box" href="/testimonios">
     <span class="box-num">V</span>
-    <span class="box-icon" aria-hidden="true">❦</span>
+    <span class="box-icon" aria-hidden="true" title="Wunjo · armonía y gratitud">ᚹ</span>
     <h2>Testimonios</h2>
-    <p>Comparte tu experiencia o la de alguien más. Las historias aprobadas brillan aquí.</p>
-    <span class="box-link">Entrar ✦</span>
+    <p>Comparte tu experiencia o la de alguien más. Las historias aprobadas aparecen en esta página.</p>
+    <span class="box-link">Entrar ᛝ</span>
   </a>
 </section>
 
 <section class="testimonials-home">
   <div class="eyebrow">TESTIMONIOS</div>
-  <h2 class="section-title">Historias de luz</h2>
-  <div class="separator">✦</div>
+  <h2 class="section-title">Un espacio de conexión y apoyo energético</h2>
+  <div class="separator" aria-hidden="true">ᛝ</div>
   <% if (testimonials.length) { %>
     <div class="testimonial-grid">
       <% testimonials.forEach((t) => { %>
         <figure class="testimonial">
           <div class="quote-mark" aria-hidden="true">“</div>
-          <h3><%= t.title %></h3>
           <blockquote><%= t.body %></blockquote>
           <figcaption>— <%= t.display_name %><% if (t.about === 'tercero') { %> <small>(compartido por un miembro)</small><% } %></figcaption>
         </figure>
       <% }) %>
     </div>
   <% } else { %>
-    <p class="muted center">Pronto compartiremos aquí las primeras historias de la comunidad.</p>
+    <p class="muted center">Pronto compartiremos aquí las primeras experiencias de la comunidad.</p>
   <% } %>
 </section>
 

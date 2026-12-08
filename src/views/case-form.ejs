@@ -1,14 +1,15 @@
 <%- include('partials/head') %>
-<% const v = values || {}; const isNew = mode === 'new'; %>
+<% const v = values || {}; const isNew = mode === 'new'; const isAdmin = mode === 'admin'; const backUrl = isNew ? '/' : isAdmin ? '/admin/casos' : '/mis-casos'; %>
 
 <header class="page-head">
-  <div class="eyebrow"><%= isNew ? 'APARTADO II' : 'MIS CASOS' %></div>
+  <div class="eyebrow"><%= isNew ? 'APARTADO II' : isAdmin ? 'ADMINISTRACIÓN' : 'MIS CASOS' %></div>
   <h1 class="page-title"><%= isNew ? 'Cargar un caso' : 'Editar caso' %></h1>
-  <div class="separator">✦</div>
+  <div class="separator" aria-hidden="true">ᛝ</div>
   <% if (isNew) { %>
-    <p class="description">Comparte la información de la persona que deseas acompañar. La comunidad solo verá sus <strong>iniciales</strong>, nunca su nombre ni quién cargó el caso.</p>
+    <p class="description">Comparte la información de la persona que deseas acompañar. Todos sus datos están protegidos: la comunidad solo verá la información necesaria para el acompañamiento energético.</p>
   <% } else { %>
     <p class="description">Código <strong><%= caseRow.code %></strong> · cargado el <%= fmtDate(caseRow.created_at) %></p>
+    <% if (isAdmin) { %><p class="note small">Estás editando como administrador un caso cargado por otro miembro.</p><% } %>
   <% } %>
 </header>
 
@@ -24,17 +25,23 @@
 
   <div class="privacy-note">
     <span aria-hidden="true">🔒</span>
-    <p>El nombre completo se guarda <strong>cifrado</strong> y solo tú puedes verlo. No incluyas números de documento, teléfonos, direcciones ni correos en los campos de texto: si aparecen, se ocultan automáticamente para la comunidad.</p>
+    <p><strong>Todos los datos están protegidos.</strong> El nombre completo se guarda cifrado y solo lo ven quien carga el caso y el equipo administrador. La comunidad verá un nombre de referencia (primer nombre y primer apellido) y la información necesaria para el acompañamiento; los demás datos personales permanecen reservados. No incluyas números de documento, teléfonos, direcciones ni correos: si aparecen en los textos, se ocultan automáticamente.</p>
   </div>
 
   <fieldset>
     <legend>Datos básicos</legend>
     <div class="grid-2">
-      <label class="field span-2">
-        <span>Nombre completo <em>*</em></span>
-        <input name="full_name" value="<%= v.full_name || '' %>" maxlength="120" required autocomplete="off">
-        <small>Solo visible para ti. La comunidad verá: <strong data-initials-preview><%= v.full_name ? '' : 'iniciales' %></strong></small>
+      <label class="field">
+        <span>Nombres <em>*</em></span>
+        <input name="names" value="<%= v.names || '' %>" maxlength="80" required autocomplete="off" placeholder="Ej: María Antonia">
       </label>
+      <label class="field">
+        <span>Apellidos</span>
+        <input name="surnames" value="<%= v.surnames || '' %>" maxlength="80" autocomplete="off" placeholder="Ej: Rodríguez Pérez">
+      </label>
+      <p class="field span-2 name-preview">
+        <small>La comunidad verá: <strong data-name-preview><%= v.display_name || '—' %></strong></small>
+      </p>
       <label class="field">
         <span>Edad</span>
         <input type="number" name="age" min="0" max="120" value="<%= v.age ?? '' %>">
@@ -57,7 +64,7 @@
   </fieldset>
 
   <fieldset>
-    <legend>Salud</legend>
+    <legend>Información sobre la salud</legend>
     <label class="field">
       <span>Diagnóstico médico</span>
       <textarea name="diagnosis" rows="3" maxlength="2000"><%= v.diagnosis || '' %></textarea>
@@ -67,7 +74,7 @@
       <textarea name="symptoms" rows="3" maxlength="2000" required><%= v.symptoms || '' %></textarea>
     </label>
     <label class="field">
-      <span>Operaciones o accidentes</span>
+      <span>Operaciones, accidentes o antecedentes relevantes</span>
       <textarea name="surgeries_accidents" rows="2" maxlength="2000"><%= v.surgeries_accidents || '' %></textarea>
     </label>
   </fieldset>
@@ -101,14 +108,14 @@
       </label>
       <label class="check">
         <input type="checkbox" name="consent_data" value="1" required>
-        <span>Autorizo el tratamiento de estos datos personales, incluidos datos sensibles de salud, conforme a la <a href="/privacidad" target="_blank">política de tratamiento de datos</a>. Entiendo que la comunidad verá el caso de forma anónima y que puedo editarlo o eliminarlo en cualquier momento.</span>
+        <span>Autorizo el tratamiento de estos datos personales, incluidos datos sensibles de salud, conforme a la <a href="/privacidad" target="_blank">política de tratamiento de datos</a>. Entiendo que la comunidad verá el caso con un nombre de referencia y solo con los datos necesarios para el acompañamiento, y que puedo editarlo o eliminarlo en cualquier momento.</span>
       </label>
     </fieldset>
   <% } %>
 
   <div class="form-actions">
-    <a href="<%= isNew ? '/' : '/mis-casos' %>" class="btn btn-ghost">Cancelar</a>
-    <button class="btn btn-primary"><%= isNew ? 'Cargar caso ✦' : 'Guardar cambios' %></button>
+    <a href="<%= backUrl %>" class="btn btn-ghost">Cancelar</a>
+    <button class="btn btn-primary"><%= isNew ? 'Cargar caso' : 'Guardar cambios' %></button>
   </div>
 </form>
 

@@ -43,7 +43,7 @@ const modules = {
 };
 const defs = Object.entries(modules).map(
   ([name, file]) =>
-    `LUM.define(${JSON.stringify(name)}, function (module, exports) {\n${fs.readFileSync(path.join(root, file), 'utf8')}\n});`
+    `LUM.define(${JSON.stringify(name)}, function (module, exports, require) {\n${fs.readFileSync(path.join(root, file), 'utf8')}\n});`
 );
 fs.writeFileSync(
   path.join(out, 'demo', 'shared.js'),
@@ -54,7 +54,8 @@ window.LUM = {
   require(name) {
     if (!this.cache[name]) {
       const module = { exports: {} };
-      this.factories[name](module, module.exports);
+      // require('./anonymize') dentro de un módulo compartido → LUM.require('anonymize')
+      this.factories[name](module, module.exports, (p) => this.require(p.split('/').pop().replace('.js', '')));
       this.cache[name] = module.exports;
     }
     return this.cache[name];
@@ -77,24 +78,14 @@ fs.writeFileSync(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Luminarum Sanación · Demo</title>
+  <title>Luminarum · Acompañamiento Energético · Demo</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Prototipo de demostración de Luminarum Sanación. Datos ficticios.">
+  <meta name="description" content="Prototipo de demostración de Luminarum · Acompañamiento Energético. Datos ficticios.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="${fontsHref}" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <style>
-    .demo-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center;
-      padding: 8px 16px; background: var(--purple-dark); color: var(--white); font: 500 13px/1.4 'Montserrat', sans-serif; text-align: center; }
-    .demo-bar button { background: transparent; color: inherit; border: 1px solid rgba(255,255,255,.5); border-radius: 999px;
-      padding: 4px 12px; font: inherit; cursor: pointer; }
-    .demo-bar button:hover { background: rgba(255,255,255,.12); }
-    .demo-accounts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 16px;
-      padding: 12px; border: 1px dashed var(--purple-light); border-radius: 14px; background: var(--lavender-soft); font-size: 13px; }
-    .demo-accounts p { width: 100%; margin: 0; text-align: center; color: var(--text-soft); }
-  </style>
+  <link rel="icon" href="img/favicon-48.png" type="image/png">
   <script src="js/app.js" defer></script>
   <script src="demo/shared.js" defer></script>
   <script src="demo/templates.js" defer></script>
@@ -108,4 +99,4 @@ fs.writeFileSync(
 );
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 
-console.log(`✦ Demo estática generada en dist/ (${templates.length} plantillas)`);
+console.log(`Demo estática generada en dist/ (${templates.length} plantillas)`);

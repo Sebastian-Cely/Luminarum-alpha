@@ -3,9 +3,10 @@
 <section class="auth">
   <form method="post" action="/ingresar" class="card form auth-card">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <div class="magic-circle tiny" aria-hidden="true"><div class="magic-symbol">ᛉ</div></div>
+    <img class="auth-logo" src="/img/simbolo-192.png" alt="" width="84" height="84">
     <h1 class="page-title small">Ingresar</h1>
-    <div class="separator">✦</div>
+    <div class="separator" aria-hidden="true">ᛝ</div>
+    <% if (locals.demo) { %><%- include('partials/demo-accounts') %><% } %>
     <% if (locals.error) { %><div class="flash flash-error" role="alert"><%= error %></div><% } %>
     <label class="field">
       <span>Correo</span>
@@ -15,7 +16,7 @@
       <span>Contraseña</span>
       <input type="password" name="password" autocomplete="current-password" required>
     </label>
-    <button class="btn btn-primary block">Entrar ✦</button>
+    <button class="btn btn-primary block">Entrar</button>
     <% if (registrationOpen) { %>
       <p class="center muted small">¿Aún no tienes cuenta? <a href="/registro">Crea una aquí</a></p>
     <% } %>

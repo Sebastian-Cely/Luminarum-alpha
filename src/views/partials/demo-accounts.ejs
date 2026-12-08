@@ -1,0 +1,7 @@
+<%# Cuentas de prueba en «Ingresar» (solo en modo demo). app.js llena el formulario al hacer clic. %>
+<div class="demo-accounts">
+  <p><strong>Cuentas de prueba</strong> · contraseña <code><%= demo.password %></code></p>
+  <% demo.users.forEach((u) => { %>
+    <button type="button" class="btn btn-ghost btn-sm" data-demo-login="<%= u.email %>" data-demo-password="<%= demo.password %>" title="<%= u.email %>"><%= u.label %></button>
+  <% }) %>
+</div>

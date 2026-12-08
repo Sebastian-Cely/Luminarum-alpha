@@ -4,7 +4,7 @@ const db = require('../db');
 router.get('/', (req, res) => {
   const testimonials = db
     .prepare(
-      `SELECT display_name, title, body, about, reviewed_at FROM testimonials
+      `SELECT display_name, body, about, reviewed_at FROM testimonials
        WHERE status = 'aprobado' ORDER BY reviewed_at DESC LIMIT 6`
     )
     .all();

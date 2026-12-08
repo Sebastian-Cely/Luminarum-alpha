@@ -1,0 +1,48 @@
+<%- include('../partials/head') %>
+<%- include('_nav', { active: 'casos' }) %>
+
+<p class="muted small admin-help">Como administrador ves los datos completos de todos los casos. La comunidad solo ve el nombre de referencia y la información necesaria para el acompañamiento.</p>
+
+<form method="get" action="/admin/casos" class="search-row">
+  <input type="search" name="q" value="<%= q %>" placeholder="Buscar por nombre, código, país o miembro que lo cargó" aria-label="Buscar casos">
+  <button class="btn btn-ghost btn-sm">Buscar</button>
+  <% if (q) { %><a href="/admin/casos" class="btn btn-link btn-sm">Limpiar</a><% } %>
+</form>
+
+<% if (!cases.length) { %>
+  <div class="card empty"><p><%= q ? 'Ningún caso coincide con la búsqueda.' : 'Aún no hay casos cargados.' %></p></div>
+<% } else { %>
+  <p class="muted small"><%= cases.length %> <%= cases.length === 1 ? 'caso' : 'casos' %></p>
+  <div class="case-list">
+    <% cases.forEach((c) => { %>
+      <details class="case-card">
+        <summary>
+          <span class="case-avatar" aria-hidden="true"><%= c.initials %></span>
+          <span class="case-summary">
+            <strong><%= c.full_name %></strong>
+            <span class="muted">Comunidad: <%= c.display_name %> · <%= [c.age != null ? c.age + ' años' : null, c.gender, c.country].filter(Boolean).join(' · ') %></span>
+          </span>
+          <span class="tag tag-follow"><%= c.followers %> <%= c.followers === 1 ? 'acompaña' : 'acompañan' %></span>
+          <span class="case-code" title="Código de referencia del caso">Código <%= c.code %></span>
+          <span class="chev" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="case-body">
+          <p class="muted small">Cargado por <strong><%= c.owner_name %></strong> (<%= c.owner_email %>) el <%= fmtDate(c.created_at) %><% if (c.updated_at !== c.created_at) { %> · editado el <%= fmtDate(c.updated_at) %><% } %> · autorización <%= c.consent_version %> del <%= fmtDate(c.consent_at) %></p>
+          <%- include('../partials/case-details', { c }) %>
+          <div class="case-actions">
+            <span></span>
+            <div class="btn-row">
+              <a href="/admin/casos/<%= c.id %>/editar" class="btn btn-ghost btn-sm">Editar</a>
+              <form method="post" action="/admin/casos/<%= c.id %>/eliminar" class="inline" data-confirm="¿Eliminar definitivamente el caso <%= c.code %> de <%= c.owner_name %>? Esta acción no se puede deshacer.">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-danger btn-sm">Eliminar</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </details>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

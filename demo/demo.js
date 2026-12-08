@@ -5,10 +5,10 @@
   'use strict';
 
   const { initialsOf, anonymizeCase } = LUM.require('anonymize');
-  const { CONSENT_VERSION, GENDERS, parseCase } = LUM.require('cases');
+  const { CONSENT_VERSION, GENDERS, parseCase, followProgress } = LUM.require('cases');
   const DEMO = LUM.require('demo-data');
   const TEMPLATES = window.LUM_TEMPLATES;
-  const STORAGE_KEY = 'luminarum-demo-v1';
+  const STORAGE_KEY = 'luminarum-demo-v2';
 
   // ---------- Fechas con el formato de SQLite (UTC, "YYYY-MM-DD HH:MM:SS") ----------
   const sqlDate = (d) => d.toISOString().replace('T', ' ').slice(0, 19);
@@ -24,6 +24,17 @@
     return `LUM-${s}`;
   }
 
+  // Equivale a case-store.js: en la demo los nombres no se cifran (todo queda en este navegador).
+  function caseRecord(v, extra) {
+    return Object.assign({
+      full_name: v.full_name, names: v.names, surnames: v.surnames || '', display_name: v.display_name,
+      initials: initialsOf(v.display_name), age: v.age, gender: v.gender || null, country: v.country,
+      diagnosis: v.diagnosis, symptoms: v.symptoms, surgeries_accidents: v.surgeries_accidents,
+      personality: v.personality, appearance: v.appearance, physical_description: v.physical_description, other: v.other,
+      consent_version: CONSENT_VERSION, consent_at: now(),
+    }, extra);
+  }
+
   // ---------- "Base de datos" en el navegador ----------
   function freshState() {
     const db = { users: [], cases: [], follows: [], testimonials: [], videos: [], seq: { users: 0, cases: 0, testimonials: 0, videos: 0 } };
@@ -32,19 +43,20 @@
       db.users.push({ id, name: u.name, email: u.email, password: DEMO.DEMO_PASSWORD, role: u.role, created_at: now() });
       return id;
     });
-    DEMO.cases.forEach((c, i) => {
-      const date = daysAgo(i);
-      db.cases.push({
-        id: ++db.seq.cases, code: caseCode(), owner_id: ids[1 + (i % 2)], full_name: c[0], initials: initialsOf(c[0]),
-        age: c[1], gender: c[2], country: c[3], diagnosis: c[4], symptoms: c[5], surgeries_accidents: c[6],
-        personality: c[7], appearance: c[8], physical_description: c[9], other: '',
-        consent_version: CONSENT_VERSION, consent_at: now(), created_at: date, updated_at: date,
-      });
+    const caseIds = DEMO.cases.map((row, i) => {
+      const date = daysAgo(10 + i);
+      const { values } = parseCase(DEMO.caseBody(row), { requireConsent: false });
+      const c = caseRecord(values, { id: ++db.seq.cases, code: caseCode(), owner_id: ids[1 + (i % 2)], created_at: date, updated_at: date });
+      db.cases.push(c);
+      return c.id;
     });
+    for (const f of DEMO.follows) {
+      db.follows.push({ user_id: ids[f.userIndex], case_id: caseIds[f.caseIndex], created_at: daysAgo(f.daysAgo) });
+    }
     for (const t of DEMO.testimonials) {
       db.testimonials.push({
         id: ++db.seq.testimonials, user_id: ids[t.userIndex], about: t.about, display_name: t.display_name,
-        title: t.title, body: t.body, status: t.status, review_note: null,
+        title: '', body: t.body, status: t.status, review_note: null,
         reviewed_by: t.reviewedBy == null ? null : ids[t.reviewedBy], reviewed_at: t.reviewedBy == null ? null : now(),
         created_at: now(),
       });
@@ -58,6 +70,14 @@
   const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* modo privado: queda en memoria */ } };
   const db = () => state.db;
   const session = () => state.session;
+
+  // Lo mismo que src/demo-mode.js entrega a las plantillas (barra y cuentas de prueba).
+  const DEMO_LOCALS = {
+    note: 'Los datos son ficticios y se guardan solo en este navegador.',
+    password: DEMO.DEMO_PASSWORD,
+    users: DEMO.users.map((u) => ({ email: u.email, label: `${u.name.split(' ')[0]} · ${u.role === 'admin' ? 'Administrador' : 'Usuario'}` })),
+    canReset: true,
+  };
 
   // ---------- Respuestas ----------
   const render = (view, locals = {}) => ({ view, locals });
@@ -108,7 +128,7 @@
     }
     const returnTo = session().returnTo;
     state.session = { userId: user.id, flash: null, returnTo: null };
-    flash('ok', `Bienvenida/o, ${user.name.split(' ')[0]} ✦`);
+    flash('ok', `Bienvenida/o, ${user.name.split(' ')[0]}.`);
     return redirect(returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/');
   });
   on('GET', '/registro', (req) => (req.user ? redirect('/') : render('register', { title: 'Crear cuenta', values: {} })));
@@ -127,17 +147,22 @@
     const id = ++db().seq.users;
     db().users.push({ id, name, email, password, role: 'user', created_at: now() });
     state.session = { userId: id, flash: null, returnTo: null };
-    flash('ok', 'Tu cuenta fue creada. ¡Bienvenida/o a la comunidad! ✦');
+    flash('ok', 'Tu cuenta fue creada. ¡Bienvenida/o a la comunidad!');
     return redirect('/');
   });
   on('POST', '/salir', () => { state.session = { userId: null, flash: null, returnTo: null }; return redirect('/'); });
+  on('POST', '/demo/reiniciar', () => {
+    state = freshState();
+    flash('ok', 'La demo volvió a los datos iniciales.');
+    return redirect('/');
+  });
   on('GET', '/privacidad', () => render('privacy', { title: 'Tratamiento de datos' }));
 
-  // I. El proceso
+  // I. Proceso energético
   on('GET', '/proceso', () => {
     const videos = [...db().videos].sort((a, b) => a.position - b.position || a.id - b.id);
     return render('proceso', {
-      title: 'El proceso de sanación',
+      title: 'Proceso energético',
       principal: videos.find((v) => v.kind === 'principal') || null,
       apoyo: videos.filter((v) => v.kind === 'apoyo'),
     });
@@ -150,14 +175,8 @@
     if (errors.length) return render('case-form', { title: 'Cargar un caso', mode: 'new', values, errors, GENDERS });
     let code;
     do code = caseCode(); while (db().cases.some((c) => c.code === code));
-    db().cases.push({
-      id: ++db().seq.cases, code, owner_id: req.user.id, full_name: values.full_name, initials: initialsOf(values.full_name),
-      age: values.age, gender: values.gender || null, country: values.country, diagnosis: values.diagnosis, symptoms: values.symptoms,
-      surgeries_accidents: values.surgeries_accidents, personality: values.personality, appearance: values.appearance,
-      physical_description: values.physical_description, other: values.other,
-      consent_version: CONSENT_VERSION, consent_at: now(), created_at: now(), updated_at: now(),
-    });
-    flash('ok', `Caso ${code} cargado. La comunidad solo verá sus iniciales ✦`);
+    db().cases.push(caseRecord(values, { id: ++db().seq.cases, code, owner_id: req.user.id, created_at: now(), updated_at: now() }));
+    flash('ok', `Caso ${code} cargado. Sus datos personales quedan protegidos y la comunidad lo verá como «${values.display_name}».`);
     return redirect('/mis-casos');
   }));
 
@@ -188,7 +207,7 @@
     if (!db().follows.some((f) => f.user_id === req.user.id && f.case_id === c.id)) {
       db().follows.push({ user_id: req.user.id, case_id: c.id, created_at: now() });
     }
-    flash('ok', `Guardaste el caso ${c.code} en tu perfil para hacerle seguimiento.`);
+    flash('ok', `Guardaste el caso de ${c.display_name}. Lo encuentras en «Mis casos → Casos en seguimiento».`);
     return redirect(back(req));
   }));
   on('POST', '/comunidad/:id/dejar', loggedIn((req) => {
@@ -204,7 +223,7 @@
     const own = db().cases.filter((c) => c.owner_id === uid).sort(desc('created_at'))
       .map((c) => ({ ...c, followers: db().follows.filter((f) => f.case_id === c.id).length }));
     const following = db().follows.filter((f) => f.user_id === uid).sort(desc('created_at'))
-      .map((f) => { const c = db().cases.find((x) => x.id === f.case_id); return c && { ...anonymizeCase(c), followed_at: f.created_at }; })
+      .map((f) => { const c = db().cases.find((x) => x.id === f.case_id); return c && { ...anonymizeCase(c), followed_at: f.created_at, progress: followProgress(f.created_at) }; })
       .filter(Boolean);
     const tab = req.query.get('vista') === 'seguimiento' ? 'seguimiento' : 'cargados';
     return render('mis-casos', { title: 'Mis casos', own, following, tab });
@@ -220,7 +239,7 @@
     if (!c) return redirect('/mis-casos');
     const { values, errors } = parseCase(req.body, { requireConsent: false });
     if (errors.length) return render('case-form', { title: `Editar caso ${c.code}`, mode: 'edit', caseRow: c, values, errors, GENDERS });
-    Object.assign(c, values, { gender: values.gender || null, initials: initialsOf(values.full_name), updated_at: now() });
+    Object.assign(c, caseRecord(values, { consent_version: c.consent_version, consent_at: c.consent_at, updated_at: now() }));
     flash('ok', `Caso ${c.code} actualizado.`);
     return redirect('/mis-casos');
   }));
@@ -242,18 +261,16 @@
     const values = {
       about,
       display_name: String(req.body.display_name || '').trim().slice(0, 60),
-      title: String(req.body.title || '').trim().slice(0, 120),
       body: String(req.body.body || '').trim().slice(0, 3000),
     };
     const errors = [];
-    if (!values.display_name) errors.push('Indica cómo quieres que aparezca el nombre (puede ser un seudónimo o iniciales).');
-    if (values.title.length < 3) errors.push('Escribe un título para el testimonio.');
+    if (!values.display_name) errors.push('Indica cómo quieres que aparezca el nombre (nombre y ciudad, o un seudónimo).');
     if (values.body.length < 30) errors.push('El testimonio debe tener al menos 30 caracteres.');
     if (about === 'tercero' && !req.body.consent_third) errors.push('Confirma que la persona autorizó compartir su testimonio.');
     if (!req.body.consent_publish) errors.push('Debes autorizar la publicación del testimonio.');
     if (errors.length) return render('testimonios', { title: 'Testimonios', mine: listMine(req.user.id), values, errors });
-    db().testimonials.push({ id: ++db().seq.testimonials, user_id: req.user.id, ...values, status: 'pendiente', review_note: null, reviewed_by: null, reviewed_at: null, created_at: now() });
-    flash('ok', 'Gracias por compartir. Tu testimonio quedó pendiente de revisión ✦');
+    db().testimonials.push({ id: ++db().seq.testimonials, user_id: req.user.id, ...values, title: '', status: 'pendiente', review_note: null, reviewed_by: null, reviewed_at: null, created_at: now() });
+    flash('ok', 'Gracias por compartir. Tu testimonio quedó pendiente de revisión.');
     return redirect('/testimonios');
   }));
   on('POST', '/testimonios/:id/eliminar', loggedIn((req) => {
@@ -264,7 +281,40 @@
   }));
 
   // Administración
-  on('GET', '/admin', adminOnly(() => redirect('/admin/testimonios')));
+  on('GET', '/admin', adminOnly(() => redirect('/admin/casos')));
+  on('GET', '/admin/casos', adminOnly((req) => {
+    const q = String(req.query.get('q') || '').trim().toLocaleLowerCase('es');
+    let cases = [...db().cases].sort(desc('created_at')).map((c) => {
+      const u = userById(c.owner_id) || {};
+      return { ...c, owner_name: u.name, owner_email: u.email, followers: db().follows.filter((f) => f.case_id === c.id).length };
+    });
+    if (q) cases = cases.filter((c) => [c.full_name, c.display_name, c.code, c.country, c.owner_name, c.owner_email].some((f) => String(f || '').toLocaleLowerCase('es').includes(q)));
+    return render('admin/casos', { title: 'Casos', cases, q: req.query.get('q') || '' });
+  }));
+  const anyCase = (req) => db().cases.find((c) => c.id === Number(req.params.id));
+  on('GET', '/admin/casos/:id/editar', adminOnly((req) => {
+    const c = anyCase(req);
+    if (!c) return notFound('Caso no encontrado', 'Ese caso no existe.');
+    return render('case-form', { title: `Editar caso ${c.code}`, mode: 'admin', caseRow: c, values: { ...c }, errors: [], GENDERS });
+  }));
+  on('POST', '/admin/casos/:id/editar', adminOnly((req) => {
+    const c = anyCase(req);
+    if (!c) return redirect('/admin/casos');
+    const { values, errors } = parseCase(req.body, { requireConsent: false });
+    if (errors.length) return render('case-form', { title: `Editar caso ${c.code}`, mode: 'admin', caseRow: c, values, errors, GENDERS });
+    Object.assign(c, caseRecord(values, { consent_version: c.consent_version, consent_at: c.consent_at, updated_at: now() }));
+    flash('ok', `Caso ${c.code} actualizado.`);
+    return redirect('/admin/casos');
+  }));
+  on('POST', '/admin/casos/:id/eliminar', adminOnly((req) => {
+    const c = anyCase(req);
+    if (c) {
+      db().cases = db().cases.filter((x) => x.id !== c.id);
+      db().follows = db().follows.filter((f) => f.case_id !== c.id);
+      flash('info', `Caso ${c.code} eliminado definitivamente.`);
+    }
+    return redirect('/admin/casos');
+  }));
   on('GET', '/admin/testimonios', adminOnly((req) => {
     const q = req.query.get('estado');
     const estado = ['pendiente', 'aprobado', 'rechazado'].includes(q) ? q : 'pendiente';
@@ -364,7 +414,7 @@
     if (result.redirect) return navigate(result.redirect);
 
     const locals = Object.assign({
-      path: req.path, fmtDate, user: req.user, flash: flashNow, csrfToken: 'demo',
+      path: req.path, fmtDate, user: req.user, flash: flashNow, csrfToken: 'demo', demo: DEMO_LOCALS,
       pendingTestimonials: req.user && req.user.role === 'admin' ? db().testimonials.filter((t) => t.status === 'pendiente').length : 0,
     }, result.locals);
     show(renderView(result.view, locals), req.path);
@@ -379,52 +429,15 @@
       const href = a.getAttribute('href');
       if (!href.startsWith('//')) a.setAttribute('href', '#' + href);
     }
-    document.body.prepend(demoBar());
-    if (path === '/ingresar') addDemoAccounts();
+    // Las plantillas usan rutas absolutas (/img/...); en GitHub Pages el sitio vive en una subcarpeta.
+    for (const img of document.querySelectorAll('img[src^="/"]')) {
+      const src = img.getAttribute('src');
+      if (!src.startsWith('//')) img.setAttribute('src', src.slice(1));
+    }
     window.scrollTo(0, 0);
     if (window.LuminarumInitPage) window.LuminarumInitPage();
     const auto = document.querySelector('[autofocus]');
     if (auto) auto.focus({ preventScroll: true });
-  }
-
-  function demoBar() {
-    const bar = document.createElement('div');
-    bar.className = 'demo-bar';
-    bar.innerHTML = '<span><strong>Prototipo de demostración.</strong> Los datos son ficticios y se guardan solo en este navegador.</span>';
-    const reset = document.createElement('button');
-    reset.type = 'button';
-    reset.textContent = 'Reiniciar demo';
-    reset.addEventListener('click', () => {
-      if (!window.confirm('¿Borrar los cambios hechos en la demo y volver a los datos iniciales?')) return;
-      state = freshState();
-      save();
-      navigate('/');
-    });
-    bar.append(reset);
-    return bar;
-  }
-
-  function addDemoAccounts() {
-    const form = document.querySelector('form.auth-card');
-    if (!form) return;
-    const box = document.createElement('div');
-    box.className = 'demo-accounts';
-    box.innerHTML = `<p><strong>Cuentas de prueba</strong> · contraseña <code>${DEMO.DEMO_PASSWORD}</code></p>`;
-    const labels = { admin: 'Administrador', user: 'Usuario' };
-    for (const u of DEMO.users) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'btn btn-ghost btn-sm';
-      b.textContent = `${u.name.split(' ')[0]} · ${labels[u.role]}`;
-      b.title = u.email;
-      b.addEventListener('click', () => {
-        form.elements.email.value = u.email;
-        form.elements.password.value = DEMO.DEMO_PASSWORD;
-        form.requestSubmit();
-      });
-      box.append(b);
-    }
-    form.querySelector('.separator').after(box);
   }
 
   // ---------- Navegación con #/ruta (GitHub Pages no reescribe URLs) ----------

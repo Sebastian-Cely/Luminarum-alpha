@@ -1,11 +1,65 @@
-// Panel de administración: moderar testimonios, gestionar videos y roles.
+// Panel de administración: casos (datos completos), testimonios, videos y roles.
 const router = require('express').Router();
 const db = require('../db');
 const { requireLogin, requireAdmin, flash } = require('../auth');
+const { GENDERS, parseCase } = require('../cases');
+const { updateCase, withNames } = require('../case-store');
 
 router.use(requireLogin, requireAdmin);
 
-router.get('/', (req, res) => res.redirect('/admin/testimonios'));
+router.get('/', (req, res) => res.redirect('/admin/casos'));
+
+// ---------- Casos (datos completos) ----------
+// La protección de identidad aplica a la comunidad; el administrador autorizado ve y gestiona todo.
+router.get('/casos', (req, res) => {
+  const q = String(req.query.q || '').trim().toLocaleLowerCase('es');
+  let cases = db
+    .prepare(
+      `SELECT c.*, u.name AS owner_name, u.email AS owner_email,
+         (SELECT COUNT(*) FROM follows f WHERE f.case_id = c.id) AS followers
+       FROM cases c JOIN users u ON u.id = c.owner_id ORDER BY c.created_at DESC`
+    )
+    .all()
+    .map(withNames);
+  // El nombre está cifrado en la base de datos, así que la búsqueda se hace después de descifrar.
+  if (q) {
+    cases = cases.filter((c) =>
+      [c.full_name, c.display_name, c.code, c.country, c.owner_name, c.owner_email].some((f) => String(f || '').toLocaleLowerCase('es').includes(q))
+    );
+  }
+  res.render('admin/casos', { title: 'Casos', cases, q: req.query.q || '' });
+});
+
+function anyCase(req) {
+  return db.prepare('SELECT * FROM cases WHERE id = ?').get(req.params.id);
+}
+
+router.get('/casos/:id/editar', (req, res) => {
+  const c = anyCase(req);
+  if (!c) return res.status(404).render('error', { title: 'Caso no encontrado', message: 'Ese caso no existe.' });
+  res.render('case-form', { title: `Editar caso ${c.code}`, mode: 'admin', caseRow: c, values: withNames(c), errors: [], GENDERS });
+});
+
+router.post('/casos/:id/editar', (req, res) => {
+  const c = anyCase(req);
+  if (!c) return res.redirect('/admin/casos');
+  const { values, errors } = parseCase(req.body, { requireConsent: false });
+  if (errors.length) {
+    return res.status(400).render('case-form', { title: `Editar caso ${c.code}`, mode: 'admin', caseRow: c, values, errors, GENDERS });
+  }
+  updateCase(c.id, values);
+  flash(req, 'ok', `Caso ${c.code} actualizado.`);
+  res.redirect('/admin/casos');
+});
+
+router.post('/casos/:id/eliminar', (req, res) => {
+  const c = anyCase(req);
+  if (c) {
+    db.prepare('DELETE FROM cases WHERE id = ?').run(c.id);
+    flash(req, 'info', `Caso ${c.code} eliminado definitivamente.`);
+  }
+  res.redirect('/admin/casos');
+});
 
 // ---------- Testimonios ----------
 router.get('/testimonios', (req, res) => {

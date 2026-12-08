@@ -1,4 +1,4 @@
-// Apartado 3: casos de la comunidad (5 a la vez, aleatorios o más recientes).
+// Apartado III: casos de la comunidad (5 a la vez, aleatorios o más recientes).
 const router = require('express').Router();
 const db = require('../db');
 const { requireLogin, flash } = require('../auth');
@@ -39,10 +39,10 @@ function back(req) {
 }
 
 router.post('/:id/seguir', (req, res) => {
-  const c = db.prepare('SELECT id, code, owner_id FROM cases WHERE id = ?').get(req.params.id);
+  const c = db.prepare('SELECT id, code, owner_id, display_name FROM cases WHERE id = ?').get(req.params.id);
   if (!c || c.owner_id === req.user.id) return res.redirect(back(req));
   db.prepare('INSERT OR IGNORE INTO follows (user_id, case_id) VALUES (?, ?)').run(req.user.id, c.id);
-  flash(req, 'ok', `Guardaste el caso ${c.code} en tu perfil para hacerle seguimiento.`);
+  flash(req, 'ok', `Guardaste el caso de ${c.display_name}. Lo encuentras en «Mis casos → Casos en seguimiento».`);
   res.redirect(back(req));
 });
 

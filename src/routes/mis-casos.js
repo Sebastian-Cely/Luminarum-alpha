@@ -1,9 +1,10 @@
-// Apartado 4: gestión de mis casos (cargados = editar/eliminar; en seguimiento = solo ver).
+// Apartado IV: mis casos (cargados = editar/eliminar; en seguimiento = solo ver, con contador de días).
 const router = require('express').Router();
 const db = require('../db');
 const { requireLogin, flash } = require('../auth');
-const { encrypt, decrypt, initialsOf, anonymizeCase } = require('../security');
-const { GENDERS, parseCase } = require('../cases');
+const { anonymizeCase } = require('../anonymize');
+const { GENDERS, parseCase, followProgress } = require('../cases');
+const { updateCase, withNames } = require('../case-store');
 
 router.use(requireLogin);
 
@@ -15,7 +16,7 @@ router.get('/', (req, res) => {
        FROM cases c WHERE owner_id = ? ORDER BY created_at DESC`
     )
     .all(uid)
-    .map((c) => ({ ...c, full_name: decrypt(c.full_name_enc) }));
+    .map(withNames);
 
   const following = db
     .prepare(
@@ -23,7 +24,7 @@ router.get('/', (req, res) => {
        WHERE f.user_id = ? ORDER BY f.created_at DESC`
     )
     .all(uid)
-    .map((c) => ({ ...anonymizeCase(c), followed_at: c.followed_at }));
+    .map((c) => ({ ...anonymizeCase(c), followed_at: c.followed_at, progress: followProgress(c.followed_at) }));
 
   const tab = req.query.vista === 'seguimiento' ? 'seguimiento' : 'cargados';
   res.render('mis-casos', { title: 'Mis casos', own, following, tab });
@@ -36,14 +37,7 @@ function ownCase(req) {
 router.get('/:id/editar', (req, res) => {
   const c = ownCase(req);
   if (!c) return res.status(404).render('error', { title: 'Caso no encontrado', message: 'Ese caso no existe o no lo cargaste tú.' });
-  res.render('case-form', {
-    title: `Editar caso ${c.code}`,
-    mode: 'edit',
-    caseRow: c,
-    values: { ...c, full_name: decrypt(c.full_name_enc) },
-    errors: [],
-    GENDERS,
-  });
+  res.render('case-form', { title: `Editar caso ${c.code}`, mode: 'edit', caseRow: c, values: withNames(c), errors: [], GENDERS });
 });
 
 router.post('/:id/editar', (req, res) => {
@@ -53,15 +47,7 @@ router.post('/:id/editar', (req, res) => {
   if (errors.length) {
     return res.status(400).render('case-form', { title: `Editar caso ${c.code}`, mode: 'edit', caseRow: c, values, errors, GENDERS });
   }
-  db.prepare(
-    `UPDATE cases SET full_name_enc = ?, initials = ?, age = ?, gender = ?, country = ?, diagnosis = ?, symptoms = ?,
-       surgeries_accidents = ?, personality = ?, appearance = ?, physical_description = ?, other = ?, updated_at = datetime('now')
-     WHERE id = ? AND owner_id = ?`
-  ).run(
-    encrypt(values.full_name), initialsOf(values.full_name), values.age, values.gender || null, values.country,
-    values.diagnosis, values.symptoms, values.surgeries_accidents, values.personality, values.appearance,
-    values.physical_description, values.other, c.id, req.user.id
-  );
+  updateCase(c.id, values);
   flash(req, 'ok', `Caso ${c.code} actualizado.`);
   res.redirect('/mis-casos');
 });

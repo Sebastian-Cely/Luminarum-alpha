@@ -3,26 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= title %> | Luminarum Sanación</title>
-  <meta name="description" content="Luminarum · Espacio de sanación energética y acompañamiento de casos de la comunidad.">
+  <title><%= title %> | Luminarum · Acompañamiento Energético</title>
+  <meta name="description" content="Luminarum · Un espacio mágico donde direccionamos conscientemente la energía y la transformamos en intención.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Runic&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/img/favicon-48.png" type="image/png">
   <script src="/js/app.js" defer></script>
 </head>
 <body>
 <% const p = locals.path || ''; const user = locals.user; const flash = locals.flash; const csrfToken = locals.csrfToken; %>
+<% if (locals.demo) { %><%- include('demo-bar') %><% } %>
   <div class="rune rune-one" aria-hidden="true">ᛟ</div>
   <div class="rune rune-two" aria-hidden="true">ᛉ</div>
 
   <header class="site-header">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">ᛉ</span>
+      <img class="brand-mark" src="/img/simbolo-96.png" alt="" width="48" height="48">
       <span class="brand-text">
         <strong>LUMINARUM</strong>
-        <small>Sanación energética</small>
+        <small>Acompañamiento Energético</small>
       </span>
     </a>
 
@@ -38,7 +39,7 @@
       <% } %>
       <span class="nav-sep"></span>
       <% if (user) { %>
-        <span class="nav-user">✦ <%= user.name.split(' ')[0] %></span>
+        <span class="nav-user"><%= user.name.split(' ')[0] %></span>
         <form method="post" action="/salir" class="inline">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <button class="btn btn-ghost btn-sm">Salir</button>

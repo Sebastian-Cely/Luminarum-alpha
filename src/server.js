@@ -7,6 +7,7 @@ const helmet = require('helmet');
 const db = require('./db');
 const { loadUser, exposeFlash } = require('./auth');
 const { csrf } = require('./security');
+const demoMode = require('./demo-mode');
 
 const app = express();
 const isProd = process.env.NODE_ENV === 'production';
@@ -52,6 +53,7 @@ app.use(exposeFlash);
 app.use(csrf);
 app.use((req, res, next) => {
   res.locals.path = req.path;
+  res.locals.demo = demoMode.enabled ? demoMode.locals : null;
   res.locals.fmtDate = (s) =>
     s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   if (req.user && req.user.role === 'admin') {
@@ -61,6 +63,15 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+if (demoMode.enabled) {
+  // Reinicia los datos de prueba y cierra la sesión (las cuentas de prueba se vuelven a crear).
+  app.post('/demo/reiniciar', (req, res) => {
+    demoMode.resetDemoData();
+    req.session = { flash: { type: 'ok', text: 'La demo volvió a los datos iniciales.' } };
+    res.redirect('/');
+  });
+}
 
 app.use(require('./routes/home'));
 app.use(require('./routes/auth'));
@@ -81,4 +92,7 @@ app.use((err, req, res, _next) => {
 });
 
 const port = Number(process.env.PORT) || 3000;
-app.listen(port, () => console.log(`✦ Luminarum Sanación en http://localhost:${port}`));
+app.listen(port, () => {
+  console.log(`Luminarum · Acompañamiento Energético en http://localhost:${port}`);
+  if (demoMode.enabled) console.log('Modo demo activo: cuentas de prueba visibles en /ingresar (DEMO_MODE=true).');
+});

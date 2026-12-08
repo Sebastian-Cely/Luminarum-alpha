@@ -1,48 +1,51 @@
 <%- include('partials/head') %>
 
 <header class="page-head">
-  <div class="eyebrow">APARTADO III</div>
-  <h1 class="page-title">Casos de la comunidad</h1>
-  <div class="separator">✦</div>
-  <p class="description">Cinco casos para acompañar hoy. Todos los datos son anónimos: solo se muestran iniciales, nunca quién los cargó.</p>
+  <div class="eyebrow">APARTADO III · CASOS DE LA COMUNIDAD</div>
+  <h1 class="page-title">¿Qué caso vas a acompañar hoy?</h1>
+  <div class="separator" aria-hidden="true">ᛝ</div>
+  <p class="description">La información de las personas está protegida. Solo se mostrarán los datos necesarios para realizar el acompañamiento energético; los demás datos personales permanecerán reservados.</p>
 </header>
+
+<%- include('partials/save-help') %>
 
 <div class="toolbar">
   <div class="segmented" role="tablist" aria-label="Orden de los casos">
-    <a href="/comunidad?modo=aleatorio" role="tab" aria-selected="<%= modo === 'aleatorio' %>" class="<%= modo === 'aleatorio' ? 'on' : '' %>">✺ Aleatorio</a>
-    <a href="/comunidad?modo=recientes" role="tab" aria-selected="<%= modo === 'recientes' %>" class="<%= modo === 'recientes' ? 'on' : '' %>">☾ Más recientes</a>
+    <a href="/comunidad?modo=aleatorio" role="tab" aria-selected="<%= modo === 'aleatorio' %>" class="<%= modo === 'aleatorio' ? 'on' : '' %>">Aleatorios</a>
+    <a href="/comunidad?modo=recientes" role="tab" aria-selected="<%= modo === 'recientes' %>" class="<%= modo === 'recientes' ? 'on' : '' %>">Más recientes</a>
   </div>
-  <span class="muted"><%= total %> casos disponibles</span>
+  <span class="muted"><%= cases.length %> de <%= total %> casos disponibles</span>
 </div>
 
 <% if (!cases.length) { %>
   <div class="card empty">
-    <p>Aún no hay casos de otros miembros. ¡Sé luz para alguien y <a href="/casos/nuevo">carga el primero</a>!</p>
+    <p>Aún no hay casos de otros miembros. <a href="/casos/nuevo">Comparte el primero</a>.</p>
   </div>
 <% } else { %>
   <div class="case-list">
     <% cases.forEach((c) => { %>
       <details class="case-card">
         <summary>
-          <span class="case-avatar" aria-hidden="true"><%= c.initials.replace(/\./g, '').replace(/\s/g, '') %></span>
+          <span class="case-avatar" aria-hidden="true"><%= c.initials %></span>
           <span class="case-summary">
-            <strong><%= c.initials %></strong>
+            <strong><%= c.display_name %></strong>
             <span class="muted"><%= [c.age != null ? c.age + ' años' : null, c.gender, c.country].filter(Boolean).join(' · ') %></span>
           </span>
-          <span class="case-code"><%= c.code %></span>
+          <% if (c.following) { %><span class="tag tag-follow">Guardado</span><% } %>
+          <span class="case-code" title="Código de referencia del caso">Código <%= c.code %></span>
           <span class="chev" aria-hidden="true">⌄</span>
         </summary>
         <div class="case-body">
           <%- include('partials/case-details', { c }) %>
           <div class="case-actions">
-            <span class="muted small">Cargado el <%= fmtDate(c.created_at) %></span>
+            <span class="muted small">Compartido el <%= fmtDate(c.created_at) %></span>
             <form method="post" action="/comunidad/<%= c.id %>/<%= c.following ? 'dejar' : 'seguir' %>" class="inline">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <input type="hidden" name="volver" value="/comunidad?modo=<%= modo %><%= modo === 'recientes' ? '&pagina=' + pagina : '' %>">
               <% if (c.following) { %>
-                <button class="btn btn-ghost btn-sm">★ En seguimiento · Quitar</button>
+                <button class="btn btn-ghost btn-sm">✓ Guardado · Quitar de mi lista</button>
               <% } else { %>
-                <button class="btn btn-primary btn-sm">☆ Guardar en mi perfil</button>
+                <button class="btn btn-primary btn-sm">Guardar este caso</button>
               <% } %>
             </form>
           </div>
@@ -53,7 +56,7 @@
 
   <div class="pager">
     <% if (modo === 'aleatorio') { %>
-      <a class="btn btn-ghost" href="/comunidad?modo=aleatorio">✺ Mostrar otros cinco</a>
+      <a class="btn btn-ghost" href="/comunidad?modo=aleatorio">Mostrar otros cinco</a>
     <% } else { %>
       <% if (pagina > 1) { %><a class="btn btn-ghost" href="/comunidad?modo=recientes&pagina=<%= pagina - 1 %>">← Más nuevos</a><% } %>
       <% if (hasMore) { %><a class="btn btn-ghost" href="/comunidad?modo=recientes&pagina=<%= pagina + 1 %>">Anteriores →</a><% } %>
